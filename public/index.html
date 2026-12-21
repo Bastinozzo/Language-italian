@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Parliamo! – Italienisch lernen</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="flag"></span>Parliamo!</div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-view="tutor" role="tab">🎙️ Tutor</button>
+      <button class="tab" data-view="roleplay" role="tab">🎭 Rollenspiele</button>
+      <button class="tab" data-view="cards" role="tab">🗂️ Karteikarten</button>
+      <button class="tab" data-view="translate" role="tab">🔍 Übersetzer</button>
+    </nav>
+    <label class="level">Niveau
+      <select id="level">
+        <option>A1</option><option selected>A2</option><option>B1</option><option>B2</option><option>C1</option>
+      </select>
+    </label>
+  </header>
+
+  <div id="speech-warning" class="banner hidden">
+    Dein Browser unterstützt keine Spracherkennung. Nutze Chrome, Edge oder Safari – oder tippe deine Antworten.
+  </div>
+
+  <main>
+    <!-- ================= Tutor ================= -->
+    <section id="view-tutor" class="view active">
+      <div class="chat-shell" data-chat="tutor">
+        <div class="chat-head">
+          <div>
+            <h2>Gespräch mit Giulia</h2>
+            <p class="muted">Sprich Italienisch – Giulia antwortet und korrigiert dich sofort.</p>
+          </div>
+          <div class="chat-tools">
+            <label class="toggle"><input type="checkbox" class="opt-handsfree" checked /> Freihändig</label>
+            <label class="toggle"><input type="checkbox" class="opt-showde" /> Deutsch zeigen</label>
+            <button class="btn ghost btn-restart">Neu starten</button>
+          </div>
+        </div>
+        <div class="messages"></div>
+        <div class="composer">
+          <button class="mic" title="Sprechen (Leertaste halten)"><span class="mic-icon">🎤</span></button>
+          <div class="composer-main">
+            <div class="interim muted"></div>
+            <form class="text-form">
+              <input type="text" class="text-input" placeholder="…oder hier tippen" autocomplete="off" />
+              <button class="btn" type="submit">Senden</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Rollenspiele ================= -->
+    <section id="view-roleplay" class="view">
+      <div id="scenario-picker">
+        <h2>Wähle eine Szene</h2>
+        <p class="muted">Der Tutor spielt die Rolle, du sprichst – Fehler werden trotzdem korrigiert.</p>
+        <div id="scenario-grid" class="grid"></div>
+        <details class="custom-scenario">
+          <summary>Eigene Szene erstellen</summary>
+          <form id="custom-scenario-form" class="stack">
+            <input name="title" placeholder="Titel, z. B. Beim Friseur" required />
+            <input name="role" placeholder="Rolle des Tutors, z. B. Friseurin in Rom" required />
+            <input name="userRole" placeholder="Deine Rolle, z. B. Kunde" required />
+            <input name="goal" placeholder="Dein Ziel, z. B. Haare kürzen lassen und Preis fragen" required />
+            <button class="btn" type="submit">Szene starten</button>
+          </form>
+        </details>
+      </div>
+      <div id="roleplay-chat" class="hidden">
+        <div class="chat-shell" data-chat="roleplay">
+          <div class="chat-head">
+            <div>
+              <h2 class="rp-title"></h2>
+              <p class="muted rp-goal"></p>
+            </div>
+            <div class="chat-tools">
+              <label class="toggle"><input type="checkbox" class="opt-handsfree" checked /> Freihändig</label>
+              <label class="toggle"><input type="checkbox" class="opt-showde" /> Deutsch zeigen</label>
+              <button class="btn ghost btn-restart">Neu starten</button>
+              <button class="btn ghost" id="rp-back">← Szenen</button>
+            </div>
+          </div>
+          <div class="messages"></div>
+          <div class="composer">
+            <button class="mic" title="Sprechen"><span class="mic-icon">🎤</span></button>
+            <div class="composer-main">
+              <div class="interim muted"></div>
+              <form class="text-form">
+                <input type="text" class="text-input" placeholder="…oder hier tippen" autocomplete="off" />
+                <button class="btn" type="submit">Senden</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Karteikarten ================= -->
+    <section id="view-cards" class="view">
+      <div class="cards-layout">
+        <div class="cards-main">
+          <div class="cards-stats" id="cards-stats"></div>
+          <div class="cards-mode">
+            <label class="toggle"><input type="checkbox" id="cards-reverse" /> Deutsch → Italienisch</label>
+          </div>
+          <div id="flashcard" class="flashcard">
+            <div class="flashcard-inner">
+              <div class="face front"></div>
+              <div class="face back"></div>
+            </div>
+          </div>
+          <div class="card-actions" id="card-reveal">
+            <button class="btn ghost" id="card-speak">🔊 Anhören</button>
+            <button class="btn" id="card-flip">Umdrehen (Leertaste)</button>
+          </div>
+          <div class="card-actions hidden" id="card-rate">
+            <button class="btn rate again" data-q="0">Nochmal<small>1</small></button>
+            <button class="btn rate hard" data-q="1">Schwer<small>2</small></button>
+            <button class="btn rate good" data-q="2">Gut<small>3</small></button>
+            <button class="btn rate easy" data-q="3">Leicht<small>4</small></button>
+          </div>
+        </div>
+        <aside class="cards-side">
+          <h3>Karte hinzufügen</h3>
+          <form id="card-add-form" class="stack">
+            <input name="it" placeholder="Italienisch, z. B. la stazione" required />
+            <input name="de" placeholder="Deutsch, z. B. der Bahnhof" required />
+            <input name="example" placeholder="Beispielsatz (optional)" />
+            <button class="btn" type="submit">Hinzufügen</button>
+          </form>
+          <h3>Karten zu einem Thema erzeugen</h3>
+          <form id="card-gen-form" class="stack">
+            <input name="topic" placeholder="z. B. Küche, Reisen, Gefühle" required />
+            <button class="btn" type="submit">10 Karten erzeugen</button>
+          </form>
+          <h3>Alle Karten <span id="card-count" class="muted"></span></h3>
+          <ul id="card-list" class="card-list"></ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= Übersetzer ================= -->
+    <section id="view-translate" class="view">
+      <h2>Übersetzer mit Wort-für-Wort-Erklärung</h2>
+      <p class="muted">Deutsch oder Italienisch eingeben (oder einsprechen) – jedes Wort wird erklärt.</p>
+      <form id="translate-form" class="translate-form">
+        <textarea id="translate-input" rows="2" placeholder="z. B. Vorrei prenotare un tavolo per due persone stasera."></textarea>
+        <div class="translate-buttons">
+          <button type="button" class="btn ghost" id="translate-mic" title="Einsprechen (Italienisch)">🎤 IT</button>
+          <button type="button" class="btn ghost" id="translate-mic-de" title="Einsprechen (Deutsch)">🎤 DE</button>
+          <button class="btn" type="submit">Erklären</button>
+        </div>
+      </form>
+      <div id="translate-result"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="app.js" type="module"></script>
+</body>
+</html>
