@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parliamo – Italienisch lernen</title>
-<meta name="claude:search" content="Eine Italienisch-Lern-App für Deutschsprachige: Man spricht per Mikrofon mit einer KI-Tutorin, die jeden Satz sofort korrigiert und laut antwortet. Dazu gibt es Rollenspiele für Alltagsszenen, Karteikarten mit Wiederholung in wachsenden Abständen und einen Übersetzer, der jeden Satz Wort für Wort erklärt. Ähnlich wie ein Sprachkurs oder Vokabeltrainer.">
+<meta name="claude:search" content="Eine Italienisch-Lern-App für deutschsprachige Anfänger mit einem A1-Kurs aus 12 Lektionen (Wörter, Grammatik, Übungen, Nachsprechen). Man spricht per Mikrofon mit einer KI-Tutorin, die jeden Satz sofort korrigiert und laut antwortet. Dazu gibt es Rollenspiele für Alltagsszenen, Karteikarten mit Wiederholung in wachsenden Abständen und einen Übersetzer, der jeden Satz Wort für Wort erklärt. Ähnlich wie ein Sprachkurs oder Vokabeltrainer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -44,7 +44,7 @@ main{max-width:1240px;margin:0 auto;padding:1.25rem 16px 2rem}
 section{display:none}section.on{display:block}
 
 .btn{border:0;background:var(--sea);color:light-dark(#fff,#0d1a2c);padding:.6rem 1.05rem;border-radius:10px;font-weight:700;cursor:pointer;min-height:44px;white-space:nowrap}
-.btn:hover{filter:brightness(1.1)}.btn:disabled{opacity:.5;cursor:default}
+.btn svg{width:18px;height:18px;vertical-align:-3px;margin-right:.25rem}.btn:hover{filter:brightness(1.1)}.btn:disabled{opacity:.5;cursor:default}
 .btn.line{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:600}
 .btn.line:hover{background:var(--soft)}
 .btn.sm{min-height:34px;padding:.3rem .65rem;font-size:.88rem}
@@ -90,6 +90,64 @@ section{display:none}section.on{display:block}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(210,59,47,.5)}70%{box-shadow:0 0 0 18px rgba(210,59,47,0)}100%{box-shadow:0 0 0 0 rgba(210,59,47,0)}}
 .start{margin:auto;text-align:center;max-width:420px;display:flex;flex-direction:column;gap:.8rem;align-items:center}
 .start h3{font-size:1.6rem}
+
+/* course */
+.hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:1.5rem;background:var(--sea-soft);border-radius:22px;padding:1.6rem 1.8rem;margin-bottom:1.4rem}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr);padding:1.2rem}}
+.hero h2{font-size:clamp(30px,4.5vw,48px);line-height:1.05}
+.hero p{margin:.7rem 0 0;max-width:60ch}
+.howto{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:.6rem;align-self:center}
+.today{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
+.path{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:.9rem}
+.les{display:flex;gap:.9rem;align-items:flex-start;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:1rem;cursor:pointer}
+.les:hover{border-color:var(--sea)}
+.les.next{border:2px solid var(--red)}
+.num{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--soft);color:var(--ink)}
+.les.done .num{background:var(--ok);color:#fff}
+.les.next .num{background:var(--red);color:#fff}
+.les h4{font-size:1.08rem;margin-bottom:.2rem}.les p{margin:0;font-size:.9rem;color:var(--muted)}
+.les .tag{font-size:.78rem;font-weight:800;color:var(--red)}
+.les.done .tag{color:var(--ok)}
+.lhead{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin-bottom:1rem}
+.lhead h2{font-size:clamp(26px,3.6vw,38px)}.lhead p{margin:0}
+.steps{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1.1rem}
+.step{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:.45rem .9rem;cursor:pointer;font-weight:600;min-height:40px;color:var(--muted)}
+.step.on{background:var(--sea);border-color:var(--sea);color:light-dark(#fff,#0d1a2c)}
+.step.ok{border-color:var(--ok);color:var(--ok)}
+.step.on.ok{color:light-dark(#fff,#0d1a2c)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:1.2rem 1.3rem;margin-bottom:1rem}
+.panel h3{font-size:1.25rem;margin-bottom:.6rem}
+.goal{background:var(--ok-soft);border-radius:12px;padding:.7rem .9rem;margin-bottom:1rem}
+.vlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:.6rem}
+.vi{display:flex;gap:.6rem;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:.6rem .75rem;background:var(--panel)}
+.vi .it{font-weight:800;font-size:1.1rem}.vi .de{color:var(--muted)}.vi .ex{font-style:italic;font-size:.9rem;color:var(--muted)}
+.gt p{margin:.4rem 0;max-width:72ch}
+.gt table{margin:.8rem 0;max-width:640px;min-width:min(100%,420px)}.gt td:nth-child(2){font-weight:700}
+.nav2{display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
+.quiz{max-width:640px;margin:0 auto;text-align:center}
+.prog{height:8px;background:var(--soft);border-radius:999px;overflow:hidden;margin-bottom:1.2rem}
+.prog div{height:100%;background:var(--ok);transition:width .3s}
+.qq{font-size:clamp(22px,3.5vw,32px);font-weight:800;margin:.4rem 0 1rem;line-height:1.2}
+.qk{color:var(--muted);font-size:.95rem}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:.6rem;margin:1rem 0}
+.opt{border:2px solid var(--line);background:var(--panel);border-radius:14px;padding:.8rem 1rem;font-size:1.08rem;font-weight:600;cursor:pointer;min-height:56px}
+.opt:hover{border-color:var(--sea)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}.opt.wrong{border-color:var(--red);background:var(--red-soft)}
+.fb{min-height:3em;font-weight:600}.fb.ok{color:var(--ok)}.fb.no{color:var(--red)}
+.built{min-height:56px;border:2px dashed var(--line);border-radius:14px;padding:.5rem;display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;align-items:center;margin:.6rem 0}
+.pool{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;margin:.6rem 0}
+.tok{border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:.45rem .8rem;font-weight:700;cursor:pointer;min-height:44px}
+.say{display:flex;flex-direction:column;gap:.8rem;align-items:center;text-align:center;max-width:640px;margin:0 auto}
+.say .big{font-size:clamp(24px,4vw,36px);font-weight:800;line-height:1.15}
+.heard{min-height:1.5em;color:var(--muted);font-style:italic}
+.score{font-weight:800;font-size:1.1rem}
+.score.ok{color:var(--ok)}.score.mid{color:var(--amber)}.score.no{color:var(--red)}
+.lchat .chat{height:calc(100vh - 260px);min-height:480px}
+.finish{text-align:center;padding:2rem 1rem}
+.finish h3{font-size:2rem}
+.help{display:flex;flex-direction:column;gap:.35rem;background:var(--ok-soft);border-radius:12px;padding:.6rem .8rem;font-size:.95rem}
+.help .sg{display:flex;gap:.5rem;align-items:baseline;flex-wrap:wrap;text-align:left;border:0;background:none;padding:.2rem 0;cursor:pointer;color:inherit}
+.help .sg b{color:var(--ink)}.help .sg span{color:var(--muted)}
 
 /* roleplay */
 .pick h2{font-size:clamp(28px,4vw,40px)}
@@ -162,27 +220,55 @@ td.w{font-weight:800;white-space:nowrap}
   <div class="bar">
     <div class="brand"><span class="flag"></span>Parliamo</div>
     <nav role="tablist">
-      <button role="tab" data-v="tutor" aria-selected="true">Tutor</button>
+      <button role="tab" data-v="course" aria-selected="true">Kurs</button>
+      <button role="tab" data-v="tutor" aria-selected="false">Tutor</button>
       <button role="tab" data-v="roleplay" aria-selected="false">Rollenspiele</button>
       <button role="tab" data-v="cards" aria-selected="false">Karteikarten</button>
       <button role="tab" data-v="translate" aria-selected="false">Übersetzer</button>
     </nav>
     <label class="lvl">Niveau
-      <select id="level"><option>A1</option><option selected>A2</option><option>B1</option><option>B2</option><option>C1</option></select>
+      <select id="level"><option selected>A1</option><option>A2</option><option>B1</option><option>B2</option><option>C1</option></select>
     </label>
   </div>
 </header>
 <div class="note hidden" id="note"><div id="note-text"></div></div>
 
 <main>
+  <!-- Kurs -->
+  <section id="v-course" class="on">
+    <div id="c-home">
+      <div class="hero">
+        <div>
+          <h2>Italienisch von Anfang an</h2>
+          <p>12 Lektionen auf Niveau A1. Jede dauert etwa 15 Minuten: neue Wörter, ein Stück Grammatik, Übungen, Nachsprechen und zum Schluss ein kurzes Gespräch mit Giulia.</p>
+          <div class="today" id="today"></div>
+        </div>
+        <ol class="howto">
+          <li><b>Eine Lektion am Tag</b> – lieber regelmäßig als viel auf einmal.</li>
+          <li><b>Karteikarten wiederholen</b> – die Wörter jeder Lektion landen automatisch dort.</li>
+          <li><b>Laut sprechen</b> – beim Nachsprechen und im Gespräch mit Giulia.</li>
+        </ol>
+      </div>
+      <div class="path" id="path"></div>
+    </div>
+    <div id="c-lesson" class="hidden">
+      <div class="lhead">
+        <button class="btn line sm" id="l-back">Alle Lektionen</button>
+        <div><p class="muted" id="l-num"></p><h2 id="l-title"></h2></div>
+      </div>
+      <div class="steps" id="steps"></div>
+      <div id="l-body"></div>
+    </div>
+  </section>
+
   <!-- Tutor -->
-  <section id="v-tutor" class="on">
+  <section id="v-tutor">
     <div class="chat" data-chat="tutor">
       <div class="chead">
         <div><h2>Gespräch mit Giulia</h2><p class="muted">Sprich Italienisch – Giulia antwortet laut und korrigiert dich sofort.</p></div>
         <div class="tools">
           <label class="tg"><input type="checkbox" class="o-hf" id="tutor-hf" checked> Freihändig</label>
-          <label class="tg"><input type="checkbox" class="o-de" id="tutor-de"> Deutsch zeigen</label>
+          <label class="tg"><input type="checkbox" class="o-de" id="tutor-de" checked> Deutsch zeigen</label>
           <button class="btn line sm o-re">Neu starten</button>
         </div>
       </div>
@@ -225,7 +311,7 @@ td.w{font-weight:800;white-space:nowrap}
           <div><h2 class="rp-t"></h2><p class="muted rp-g"></p></div>
           <div class="tools">
             <label class="tg"><input type="checkbox" class="o-hf" id="rp-hf" checked> Freihändig</label>
-            <label class="tg"><input type="checkbox" class="o-de" id="rp-de"> Deutsch zeigen</label>
+            <label class="tg"><input type="checkbox" class="o-de" id="rp-de" checked> Deutsch zeigen</label>
             <button class="btn line sm o-re">Neu starten</button>
             <button class="btn line sm" id="rp-back">Andere Szene</button>
           </div>
@@ -299,6 +385,7 @@ td.w{font-weight:800;white-space:nowrap}
 </main>
 <div class="toast hidden" id="toast"></div>
 
+<script src="course.js"></script>
 <script>
 {
 // ===================================================================
@@ -323,7 +410,7 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
 };
 const level = () => $("#level").value;
-$("#level").value = store.get("parliamo.level", "A2");
+$("#level").value = store.get("parliamo.level", "A1");
 $("#level").addEventListener("change", () => store.set("parliamo.level", level()));
 
 // Capabilities (resolve later; page works without them)
@@ -480,7 +567,8 @@ const Cards = {
     try {
       const id = await user.id();
       if (!id) return;
-      this.col = db.collection("data/users/" + id + "/cards");
+      this.col = db.collection("data/users/" + id);
+      Progress.attach(db, id);
       const t = setTimeout(() => {}, 10000);
       this.col.onSnapshot((snap) => {
         clearTimeout(t);
@@ -541,15 +629,18 @@ const LEVELS = {
   C1: "C1 (Sehr fortgeschritten): muttersprachliches Tempo und Wortschatz.",
 };
 function tutorPrompt(history, message, scenario) {
+  const lv = scenario?.level || level();
   let p = `Du bist "Giulia", eine warmherzige, geduldige Italienisch-Tutorin für deutschsprachige Lernende. Das Gespräch läuft per Sprache: Die Sätze des Lernenden kommen aus einer Spracherkennung, deine Antwort "reply_it" wird laut vorgelesen.
 
-Niveau des Lernenden: ${LEVELS[level()]} Passe Wortschatz und Satzlänge daran an.
+Niveau des Lernenden: ${LEVELS[lv]} Passe Wortschatz und Satzlänge daran an.
 
 Für die NEUE Nachricht des Lernenden:
 1. Prüfe den italienischen Text auf Fehler (Grammatik, Konjugation, Genus, Präpositionen, Wortwahl, Wortstellung). Ignoriere fehlende Satzzeichen, Großschreibung und Akzente – das kommt von der Spracherkennung. Spricht der Lernende Deutsch oder mischt deutsche Wörter ein, zeige in "corrected", wie man es auf Italienisch sagt. "corrections" listet jeden Fehler einzeln mit kurzer, freundlicher Erklärung auf Deutsch; leer, wenn fehlerfrei.
 2. "reply_it": antworte natürlich auf Italienisch wie in einem echten Gespräch, 1–3 Sätze, ende mit einer Frage oder einem Impuls. Baue bei Fehlern die richtige Form beiläufig ein, ohne zu belehren. Keine Emojis, kein Markdown, keine Aufzählungen.
 3. "reply_de": deutsche Übersetzung von reply_it.
 4. "new_words": 0–3 nützliche Vokabeln aus diesem Austausch (Nomen mit Artikel).
+5. "suggestions": 2–3 kurze, einfache Antworten, die der Lernende auf deine Frage geben könnte (auf seinem Niveau), jeweils Italienisch mit deutscher Übersetzung.
+${["A1", "A2"].includes(lv) ? `Der Lernende ist Anfänger: Sprich sehr einfach, mit kurzen Sätzen und häufigen Wörtern. Stelle immer nur EINE Frage. Antwortet der Lernende auf Deutsch oder schreibt er, dass er etwas nicht versteht, hilf ihm freundlich: Sag in "corrections" auf Deutsch, wie man es auf Italienisch sagt, und wiederhole deine Frage in "reply_it" noch einfacher.` : ""}
 Ist die neue Nachricht "[START]", begrüße den Lernenden und eröffne das Gespräch; dann has_errors=false, corrected="", corrections=[].`;
   if (scenario) {
     p += `
@@ -560,6 +651,7 @@ Deine Rolle: ${scenario.role}
 Rolle des Lernenden: ${scenario.userRole}
 Ziel des Lernenden: ${scenario.goal}
 Ist das Ziel erreicht, schließe die Szene freundlich ab und lobe kurz auf Italienisch. Korrekturen gibst du weiterhin als Tutorin.`;
+    if (scenario.lesson) p += `\n\nDas Gespräch gehört zu einer Kurslektion. ${scenario.lesson}`;
   }
   const past = history.slice(-24).map((t) => (t.role === "user" ? "Lernender: " : "Giulia: ") + t.content).join("\n");
   p += `
@@ -570,7 +662,7 @@ ${past || "(noch nichts)"}
 NEUE Nachricht des Lernenden: ${message}
 
 Antworte nur mit einem JSON-Objekt dieser Form:
-{"has_errors": true, "corrected": "korrigierter Satz", "corrections": [{"wrong": "…", "right": "…", "explanation_de": "…"}], "reply_it": "…", "reply_de": "…", "new_words": [{"it": "…", "de": "…"}]}`;
+{"has_errors": true, "corrected": "korrigierter Satz", "corrections": [{"wrong": "…", "right": "…", "explanation_de": "…"}], "reply_it": "…", "reply_de": "…", "new_words": [{"it": "…", "de": "…"}], "suggestions": [{"it": "…", "de": "…"}]}`;
   return p;
 }
 
@@ -667,12 +759,17 @@ class Chat {
   }
   reply(d) {
     const words = Array.isArray(d.new_words) ? d.new_words.filter((w) => w?.it && w?.de) : [];
+    const sugg = Array.isArray(d.suggestions) ? d.suggestions.filter((x) => x?.it).slice(0, 3) : [];
     const m = this.add("t", `<div class="b"><div>${esc(d.reply_it)}</div><div class="de ${this.de.checked ? "" : "hidden"}">${esc(d.reply_de)}</div></div>
-      <div class="acts"><button class="ib a-s">${ICON.spk} Nochmal</button><button class="ib a-d">Deutsch</button><button class="ib a-x">Wort für Wort</button></div>
+      <div class="acts"><button class="ib a-s">${ICON.spk} Nochmal</button><button class="ib a-d">Deutsch</button><button class="ib a-x">Wort für Wort</button>${sugg.length ? `<button class="ib a-h">Hilfe: Was kann ich sagen?</button>` : ""}</div>
+      ${sugg.length ? `<div class="help hidden">${sugg.map((x, i) => `<button class="sg" data-i="${i}"><b>${esc(x.it)}</b><span>${esc(x.de)}</span></button>`).join("")}<span class="muted" style="font-size:.85rem">Antippen zum Anhören – dann selbst laut sagen.</span></div>` : ""}
       ${words.length ? `<div class="chips">${words.map((w, i) => `<button class="chip ${Cards.has(w.it) ? "added" : ""}" data-i="${i}">+ ${esc(w.it)} – ${esc(w.de)}</button>`).join("")}</div>` : ""}`);
     $(".a-s", m).addEventListener("click", () => Voice.speak(d.reply_it));
     $(".a-d", m).addEventListener("click", () => $(".de", m).classList.toggle("hidden"));
     $(".a-x", m).addEventListener("click", () => { this.halt(); Translator.explain(d.reply_it); });
+    $(".a-h", m)?.addEventListener("click", () => $(".help", m).classList.toggle("hidden"));
+    $$(".sg", m).forEach((b) => b.addEventListener("click", () => { const x = sugg[+b.dataset.i]; Voice.speak(x.it); this.input.value = x.it; }));
+    if (this.onReply) this.onReply(this);
     $$(".chip", m).forEach((c) => c.addEventListener("click", () => { const w = words[+c.dataset.i]; addCard({ it: w.it, de: w.de, example: d.reply_it }); c.classList.add("added"); }));
   }
 }
@@ -681,20 +778,22 @@ class Chat {
 // Navigation
 // ===================================================================
 const tutor = new Chat($('[data-chat="tutor"]'));
-tutor.show();
-let rp = null, view = "tutor";
+let rp = null, view = "course";
 function go(v) {
   view = v;
   $$("nav button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.v === v)));
   $$("main > section").forEach((s) => s.classList.toggle("on", s.id === "v-" + v));
   v === "tutor" ? tutor.show() : tutor.hide();
   if (rp) v === "roleplay" ? rp.show() : rp.hide();
+  if (Course.chat) v === "course" ? Course.chat.show() : Course.chat.hide();
+  if (v === "course") Course.shown();
   if (v === "cards") CardsView.refresh(true);
-  if (v !== "tutor" && v !== "roleplay") { Ear.abort(); Voice.stop(); }
+  if (v !== "tutor" && v !== "roleplay" && v !== "course") { Ear.abort(); Voice.stop(); }
   if (location.hash.slice(1) !== v) history.replaceState(null, "", "#" + v);
 }
+const VIEWS = ["course", "tutor", "roleplay", "cards", "translate"];
 $$("nav button").forEach((b) => b.addEventListener("click", () => go(b.dataset.v)));
-addEventListener("hashchange", () => { const h = location.hash.slice(1); if (["tutor","roleplay","cards","translate"].includes(h) && h !== view) go(h); });
+addEventListener("hashchange", () => { const h = location.hash.slice(1); if (VIEWS.includes(h) && h !== view) go(h); });
 
 // ===================================================================
 // Rollenspiele
@@ -863,13 +962,310 @@ async function dictate(lang, btn) {
 $("#tr-it").addEventListener("click", (e) => dictate("it-IT", e.currentTarget));
 $("#tr-de").addEventListener("click", (e) => dictate("de-DE", e.currentTarget));
 
+
+// ===================================================================
+// Kurs: progress (db per person, local fallback) and lesson player
+// ===================================================================
+const Progress = {
+  data: store.get("parliamo.course", { done: {}, steps: {} }),
+  ref: null,
+  attach(db, id) {
+    try {
+      this.ref = db.doc("data/users/" + id + "/lists/course/progress");
+      this.ref.onSnapshot((snap) => {
+        if (!snap.exists) {
+          if (snap.metadata?.fromCache) return;
+          if (Object.keys(this.data.done).length || Object.keys(this.data.steps).length) this.ref.set(this.data).catch(() => {});
+          return;
+        }
+        const r = snap.data() || {}, done = { ...(r.done || {}) }, steps = { ...(r.steps || {}) };
+        let changed = false;
+        for (const [k, v] of Object.entries(this.data.done)) if (!done[k]) { done[k] = v; changed = true; }
+        for (const [k, v] of Object.entries(this.data.steps)) {
+          const merged = [...new Set([...(steps[k] || []), ...v])].sort();
+          if (merged.length !== (steps[k] || []).length) changed = true;
+          steps[k] = merged;
+        }
+        this.data = { done, steps };
+        store.set("parliamo.course", this.data);
+        if (changed) this.ref.set(this.data).catch(() => {});
+        Course.shown();
+      }, () => {});
+    } catch { this.ref = null; }
+  },
+  save() { store.set("parliamo.course", this.data); this.ref?.set(this.data).catch(() => {}); },
+  step(lid, i) {
+    const st = new Set(this.data.steps[lid] || []);
+    if (st.has(i)) return;
+    st.add(i); this.data.steps[lid] = [...st].sort(); this.save();
+  },
+  finish(lid, quiz) {
+    if (!this.data.done[lid]) this.data.done[lid] = { at: Date.now(), quiz: quiz ?? null };
+    this.save();
+  },
+  isDone(lid) { return !!this.data.done[lid]; },
+  steps(lid) { return this.data.steps[lid] || []; },
+};
+
+const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const norm = (t) => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/['’]/g, " ").replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter(Boolean);
+function similarity(a, b) {
+  const x = norm(a), y = norm(b);
+  if (!x.length || !y.length) return 0;
+  const dp = Array.from({ length: x.length + 1 }, () => new Array(y.length + 1).fill(0));
+  for (let i = 1; i <= x.length; i++) for (let j = 1; j <= y.length; j++)
+    dp[i][j] = x[i - 1] === y[j - 1] ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
+  return Math.round((200 * dp[x.length][y.length]) / (x.length + y.length));
+}
+const STEPS = ["Wörter", "Grammatik", "Üben", "Sprechen", "Gespräch"];
+
+const Course = {
+  L: window.COURSE || [], idx: -1, step: 0, chat: null, quizScore: null,
+  nextIdx() { const i = this.L.findIndex((l) => !Progress.isDone(l.id)); return i < 0 ? this.L.length - 1 : i; },
+  shown() { if (!$("#c-home").classList.contains("hidden")) this.drawHome(); },
+  home(first) {
+    this.leaveChat();
+    this.idx = -1;
+    $("#c-home").classList.remove("hidden"); $("#c-lesson").classList.add("hidden");
+    this.drawHome();
+    if (!first) scrollTo({ top: 0 });
+  },
+  drawHome() {
+    const next = this.nextIdx(), done = this.L.filter((l) => Progress.isDone(l.id)).length;
+    const due = Cards.due().length;
+    $("#today").innerHTML = `<button class="btn" id="go-next">${done ? "Weiter mit Lektion " + (next + 1) : "Mit Lektion 1 starten"}</button>
+      <button class="btn line" id="go-cards">Karten wiederholen (${due} fällig)</button>
+      <span class="stat">Geschafft <b>${done}</b> von ${this.L.length}</span>`;
+    $("#go-next").addEventListener("click", () => this.open(next));
+    $("#go-cards").addEventListener("click", () => go("cards"));
+    $("#path").innerHTML = this.L.map((l, i) => {
+      const d = Progress.isDone(l.id), st = Progress.steps(l.id).length;
+      const cls = d ? "done" : i === next ? "next" : "";
+      const tag = d ? "Geschafft" : i === next ? (st ? `Weitermachen · ${st} von 5 Schritten` : "Als Nächstes") : st ? `${st} von 5 Schritten` : "";
+      return `<button class="les ${cls}" data-i="${i}"><span class="num">${d ? "✓" : i + 1}</span><span><span class="tag">${esc(tag)}</span><h4>${esc(l.title)}</h4><p>${esc(l.goal)}</p></span></button>`;
+    }).join("");
+    $$("#path .les").forEach((b) => b.addEventListener("click", () => this.open(+b.dataset.i)));
+  },
+  open(i, step) {
+    this.leaveChat();
+    this.idx = i; this.quizScore = null;
+    const l = this.L[i], st = Progress.steps(l.id);
+    $("#c-home").classList.add("hidden"); $("#c-lesson").classList.remove("hidden");
+    $("#l-num").textContent = `Lektion ${i + 1} von ${this.L.length}`;
+    $("#l-title").textContent = l.title;
+    this.go(step ?? (st.length && st.length < 5 ? Math.min(4, Math.max(...st) + 1) : 0));
+    scrollTo({ top: 0 });
+  },
+  go(step) {
+    this.leaveChat();
+    Voice.stop();
+    this.step = step;
+    const l = this.L[this.idx], st = Progress.steps(l.id);
+    $("#steps").innerHTML = STEPS.map((n, k) => `<button class="step ${k === step ? "on" : ""} ${st.includes(k) ? "ok" : ""}" data-k="${k}">${st.includes(k) ? "✓ " : ""}${k + 1}. ${n}</button>`).join("");
+    $$("#steps .step").forEach((b) => b.addEventListener("click", () => this.go(+b.dataset.k)));
+    [this.words, this.grammar, this.quiz, this.speak, this.talk][step].call(this, l);
+  },
+  nav(prevLabel, nextLabel, onNext) {
+    const n = document.createElement("div"); n.className = "nav2";
+    n.innerHTML = `${this.step > 0 ? `<button class="btn line" data-p>← ${prevLabel || STEPS[this.step - 1]}</button>` : "<span></span>"}<button class="btn" data-n>${nextLabel || "Weiter: " + STEPS[this.step + 1] + " →"}</button>`;
+    $("[data-p]", n)?.addEventListener("click", () => this.go(this.step - 1));
+    $("[data-n]", n).addEventListener("click", onNext || (() => { Progress.step(this.L[this.idx].id, this.step); this.go(this.step + 1); }));
+    return n;
+  },
+  body(html) { const b = $("#l-body"); b.innerHTML = html; return b; },
+
+  // Step 1: words
+  words(l) {
+    const b = this.body(`<div class="goal"><b>Ziel:</b> ${esc(l.goal)}</div>
+      <div class="panel"><h3>Neue Wörter</h3><p class="muted">Tippe ein Wort an, um es zu hören, und sprich es laut nach.</p>
+      <p><button class="btn line sm" id="w-all">Alle nacheinander anhören</button></p>
+      <div class="vlist">${l.words.map((w, i) => `<div class="vi"><button class="ib" data-w="${i}" aria-label="Anhören">${ICON.spk}</button><div><div class="it">${esc(w[0])}</div><div class="de">${esc(w[1])}</div>${w[2] ? `<div class="ex">${esc(w[2])}</div>` : ""}</div></div>`).join("")}</div></div>`);
+    $$("[data-w]", b).forEach((x) => x.addEventListener("click", () => Voice.speak(l.words[+x.dataset.w][0])));
+    let playing = false;
+    $("#w-all", b).addEventListener("click", async (e) => {
+      if (playing) { playing = false; Voice.stop(); e.target.textContent = "Alle nacheinander anhören"; return; }
+      playing = true; e.target.textContent = "Stopp";
+      for (const w of l.words) { if (!playing || this.step !== 0) break; await Voice.speak(w[0]); await new Promise((r) => setTimeout(r, 500)); }
+      playing = false; e.target.textContent = "Alle nacheinander anhören";
+    });
+    b.appendChild(this.nav());
+  },
+
+  // Step 2: grammar
+  grammar(l) {
+    const g = l.grammar;
+    const b = this.body(`<div class="panel gt"><h3>${esc(g.title)}</h3>${g.text.map((t) => `<p>${esc(t)}</p>`).join("")}
+      ${g.tables.map((t) => `<table class="stack"><thead><tr>${t.head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${t.rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`).join("")}
+</div>`);
+    b.appendChild(this.nav());
+  },
+
+  // Step 3: exercises
+  quiz(l) {
+    const W = l.words, items = [];
+    const pick = (arr, n) => shuffle(arr).slice(0, n);
+    const others = (w, key) => shuffle(W.filter((x) => x !== w).map((x) => x[key])).slice(0, 3);
+    pick(W, 3).forEach((w) => items.push({ kind: "Was bedeutet das?", q: w[0], say: w[0], a: w[1], o: shuffle([w[1], ...others(w, 1)]) }));
+    pick(W, 2).forEach((w) => items.push({ kind: "Hör zu: Welches Wort hörst du?", listen: w[0], say: w[0], a: w[0], o: shuffle([w[0], ...others(w, 0)]) }));
+    pick(W, 2).forEach((w) => items.push({ kind: "Wie sagt man das auf Italienisch?", q: w[1], say: w[0], a: w[0], o: shuffle([w[0], ...others(w, 0)]) }));
+    l.cloze.forEach((c) => items.push({ kind: "Setze das richtige Wort ein", q: c.q, sub: c.de, say: c.q.replace("___", c.a).replace(/\s*\(.*\)$/, ""), a: c.a, o: shuffle(c.o) }));
+    pick(l.phrases, 2).forEach((ph) => items.push({ kind: "Bilde den Satz", build: true, q: ph[1], say: ph[0], a: ph[0] }));
+    const queue = shuffle(items.slice(0, -2)).concat(items.slice(-2));
+    const total = queue.length; let first = 0, done = 0;
+    const b = this.body(`<div class="panel quiz"><div class="prog"><div style="width:0%"></div></div><div id="qa"></div></div>`);
+    const bar = $(".prog div", b), area = $("#qa", b);
+    const show = () => {
+      bar.style.width = Math.round((100 * done) / total) + "%";
+      if (!queue.length) return end();
+      const it = queue[0];
+      area.innerHTML = `<div class="qk">${esc(it.kind)}</div>
+        ${it.listen ? `<p><button class="btn" id="q-play">${ICON.spk} Nochmal anhören</button></p>` : `<div class="qq">${esc(it.q)}</div>`}
+        ${it.sub ? `<div class="muted">${esc(it.sub)}</div>` : ""}
+        ${it.build ? `<div class="built" id="q-built"></div><div class="pool" id="q-pool"></div><button class="btn" id="q-check">Prüfen</button>` : `<div class="opts">${it.o.map((o, k) => `<button class="opt" data-k="${k}">${esc(o)}</button>`).join("")}</div>`}
+        <div class="fb" id="q-fb"></div><div id="q-next"></div>`;
+      if (it.listen) { Voice.speak(it.listen); $("#q-play", area).addEventListener("click", () => Voice.speak(it.listen)); }
+      if (it.build) {
+        const toks = it.a.split(" "), pool = $("#q-pool", area), built = $("#q-built", area);
+        shuffle(toks.map((t, k) => ({ t, k }))).forEach(({ t }) => {
+          const x = document.createElement("button"); x.className = "tok"; x.textContent = t;
+          x.addEventListener("click", () => { (x.parentElement === pool ? built : pool).appendChild(x); });
+          pool.appendChild(x);
+        });
+        $("#q-check", area).addEventListener("click", () => {
+          const got = [...built.children].map((x) => x.textContent).join(" ");
+          if (!got) return;
+          answer(norm(got).join(" ") === norm(it.a).join(" "), got);
+          $("#q-check", area).remove();
+          $$(".tok", area).forEach((x) => (x.disabled = true));
+        });
+      } else {
+        $$(".opt", area).forEach((btn) => btn.addEventListener("click", () => {
+          const ok = it.o[+btn.dataset.k] === it.a;
+          $$(".opt", area).forEach((x) => { x.disabled = true; if (it.o[+x.dataset.k] === it.a) x.classList.add("right"); });
+          if (!ok) btn.classList.add("wrong");
+          answer(ok);
+        }));
+      }
+    };
+    const answer = (ok) => {
+      const it = queue.shift();
+      if (ok && !it.retry) first++;
+      const again = !ok && !it.retry;
+      if (again) queue.push({ ...it, retry: true, o: it.o ? shuffle(it.o) : it.o }); else done++;
+      const fb = $("#q-fb", area);
+      fb.className = "fb " + (ok ? "ok" : "no");
+      fb.innerHTML = ok ? `Richtig! <span class="muted">${esc(it.say)}</span>` : `Richtig wäre: <b>${esc(it.a)}</b><br><span class="muted">${esc(it.say)}${again ? " – kommt gleich noch einmal." : ""}</span>`;
+      Voice.speak(it.say);
+      $("#q-next", area).innerHTML = `<button class="btn">Weiter</button>`;
+      $("#q-next button", area).addEventListener("click", show);
+      $("#q-next button", area).focus();
+    };
+    const end = () => {
+      const pct = Math.round((100 * first) / total);
+      this.quizScore = pct;
+      Progress.step(l.id, 2);
+      area.innerHTML = `<div class="finish"><h3>${pct >= 80 ? "Bravissimo!" : pct >= 50 ? "Gut gemacht!" : "Weiter üben!"}</h3>
+        <p>${first} von ${total} Aufgaben beim ersten Versuch richtig (${pct} %).</p>
+        <div class="row"><button class="btn line" id="q-again">Noch einmal üben</button><button class="btn" id="q-on">Weiter: Sprechen →</button></div></div>`;
+      $("#q-again", area).addEventListener("click", () => this.go(2));
+      $("#q-on", area).addEventListener("click", () => this.go(3));
+      bar.style.width = "100%";
+    };
+    show();
+  },
+
+  // Step 4: speaking
+  speak(l) {
+    let i = 0;
+    const b = this.body(`<div class="panel"><div class="say" id="say"></div></div>`);
+    const draw = () => {
+      const ph = l.phrases[i];
+      $("#say", b).innerHTML = `<div class="qk">Satz ${i + 1} von ${l.phrases.length}: Hör zu und sprich nach</div>
+        <div class="big">${esc(ph[0])}</div><div class="muted">${esc(ph[1])}</div>
+        <div class="row"><button class="btn line" id="s-hear">${ICON.spk} Anhören</button><button class="mic" id="s-mic" aria-label="Nachsprechen">${ICON.mic}</button></div>
+        <div class="heard" id="s-heard">Tippe auf das Mikrofon und sprich den Satz.</div><div class="score" id="s-score"></div>
+        <div class="row"><button class="btn line" id="s-prev" ${i ? "" : "disabled"}>← Zurück</button><button class="btn" id="s-next">${i < l.phrases.length - 1 ? "Nächster Satz →" : "Weiter: Gespräch →"}</button></div>`;
+      Voice.speak(ph[0]);
+      $("#s-hear", b).addEventListener("click", () => Voice.speak(ph[0]));
+      $("#s-prev", b).addEventListener("click", () => { i--; draw(); });
+      $("#s-next", b).addEventListener("click", () => { if (i < l.phrases.length - 1) { i++; draw(); } else { Progress.step(l.id, 3); this.go(4); } });
+      const mic = $("#s-mic", b);
+      mic.addEventListener("click", async () => {
+        if (mic.classList.contains("listening")) return Ear.stop();
+        Voice.stop();
+        mic.className = "mic listening"; mic.innerHTML = ICON.stop;
+        $("#s-heard", b).textContent = "Ich höre zu …"; $("#s-score", b).textContent = "";
+        try {
+          const t = await Ear.listen("it-IT", (x) => ($("#s-heard", b).textContent = x));
+          if (!t) { $("#s-heard", b).textContent = "Ich habe nichts gehört. Versuch es noch einmal."; return; }
+          $("#s-heard", b).textContent = "Gehört: „" + t + "“";
+          const sc = similarity(t, ph[0]), el = $("#s-score", b);
+          el.className = "score " + (sc >= 80 ? "ok" : sc >= 50 ? "mid" : "no");
+          el.textContent = sc >= 80 ? `Perfetto! ${sc} % übereinstimmend.` : sc >= 50 ? `Fast! ${sc} %. Hör noch einmal genau hin.` : `${sc} % – hör dir den Satz an und versuch es noch einmal, langsam.`;
+        } catch (e) { $("#s-heard", b).textContent = e.message; }
+        finally { mic.className = "mic"; mic.innerHTML = ICON.mic; }
+      });
+    };
+    draw();
+  },
+
+  // Step 5: conversation with Giulia
+  talk(l) {
+    const b = this.body(`<div class="goal"><b>Deine Aufgabe:</b> ${esc(l.scene.goal)}. Du bist ${esc(l.scene.userRole)}. Wenn du nicht weiterweißt, tippe unter Giulias Antwort auf „Hilfe“.</div>
+      <div class="lchat"><div class="chat" data-chat="lesson">
+        <div class="chead"><div><h2>${esc(l.scene.title)}</h2><p class="muted">Sprich mit Giulia – 3 Antworten reichen, dann kannst du die Lektion abschließen.</p></div>
+          <div class="tools"><label class="tg"><input type="checkbox" class="o-hf" id="lc-hf" checked> Freihändig</label>
+          <label class="tg"><input type="checkbox" class="o-de" id="lc-de" checked> Deutsch zeigen</label>
+          <button class="btn line sm o-re">Neu starten</button></div></div>
+        <div class="msgs"></div>
+        <div class="comp"><button class="mic" aria-label="Sprechen"></button><div class="cmain"><div class="interim"></div>
+          <form class="tform"><input class="tin" id="lc-in" placeholder="…oder hier tippen" autocomplete="off"><button class="btn" type="submit">Senden</button></form></div></div>
+      </div></div>`);
+    const nav = this.nav(null, "Lektion abschließen ✓", () => this.finish(l));
+    b.appendChild(nav);
+    const scene = { ...l.scene, level: "A1", lesson: `Lektion „${l.title}“. Lernziel: ${l.goal} Nutze vor allem diese Wörter: ${l.words.map((w) => w[0]).join(", ")}. Grammatikschwerpunkt: ${l.grammar.title}. Der Lernende ist absoluter Anfänger: höchstens 1–2 sehr kurze Sätze pro Antwort.` };
+    this.chat = new Chat($('[data-chat="lesson"]', b), scene);
+    this.chat.show();
+    this.chat.onReply = (c) => {
+      const turns = c.history.filter((t) => t.role === "user" && t.content !== "[START]").length;
+      if (turns >= 3 && !$(".ready", b)) {
+        const r = document.createElement("div"); r.className = "goal ready";
+        r.innerHTML = `<b>Super, das reicht!</b> Du kannst weitersprechen oder die Lektion jetzt abschließen.`;
+        b.insertBefore(r, nav);
+      }
+    };
+    this.chat.loop = this.chat.hf.checked;
+    this.chat.begin();
+  },
+
+  finish(l) {
+    this.leaveChat();
+    Progress.step(l.id, 4);
+    Progress.finish(l.id, this.quizScore);
+    let n = 0;
+    l.words.forEach((w) => { if (Cards.add({ it: w[0], de: w[1], example: w[2] })) n++; });
+    CardsView.refresh();
+    const next = this.idx + 1 < this.L.length ? this.idx + 1 : -1;
+    $("#steps").innerHTML = "";
+    const b = this.body(`<div class="panel finish"><h3>Lektion geschafft!</h3>
+      <p>${n ? `${n} neue Wörter sind jetzt in deinen Karteikarten.` : "Die Wörter dieser Lektion sind schon in deinen Karteikarten."} Wiederhole sie morgen, dann bleiben sie hängen.</p>
+      <div class="row"><button class="btn line" id="f-home">Alle Lektionen</button><button class="btn line" id="f-cards">Karten wiederholen</button>${next >= 0 ? `<button class="btn" id="f-next">Lektion ${next + 1}: ${esc(this.L[next].title)} →</button>` : ""}</div></div>`);
+    $("#f-home", b).addEventListener("click", () => this.home());
+    $("#f-cards", b).addEventListener("click", () => go("cards"));
+    $("#f-next", b)?.addEventListener("click", () => this.open(next));
+  },
+  leaveChat() { if (this.chat) { this.chat.hide(); this.chat = null; } },
+};
+$("#l-back").addEventListener("click", () => Course.home());
+
 // ===================================================================
 // Boot
 // ===================================================================
 Cards.init().then(() => CardsView.refresh());
 CardsView.refresh(true);
 const h = location.hash.slice(1);
-if (["roleplay","cards","translate"].includes(h)) go(h);
+Course.home(true);
+if (VIEWS.includes(h) && h !== "course") go(h);
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
