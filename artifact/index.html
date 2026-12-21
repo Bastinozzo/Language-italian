@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parliamo – Italienisch lernen</title>
+<meta name="claude:search" content="Eine Italienisch-Lern-App für Deutschsprachige: Man spricht per Mikrofon mit einer KI-Tutorin, die jeden Satz sofort korrigiert und laut antwortet. Dazu gibt es Rollenspiele für Alltagsszenen, Karteikarten mit Wiederholung in wachsenden Abständen und einen Übersetzer, der jeden Satz Wort für Wort erklärt. Ähnlich wie ein Sprachkurs oder Vokabeltrainer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#10161f);--panel:light-dark(#ffffff,#18212d);--soft:light-dark(#f3f5f8,#1f2a38);
+  --ink:light-dark(#141a22,#eef2f7);--muted:light-dark(#5d6672,#9aa6b4);--line:light-dark(#e3e7ec,#2b3746);
+  --sea:light-dark(#1d3d6b,#7fa7e0);--sea-soft:light-dark(#e6eef9,#1c2c44);
+  --red:light-dark(#d23b2f,#ff7a6e);--red-soft:light-dark(#fdeceb,#3a1f1f);
+  --ok:light-dark(#17794a,#6fd3a0);--ok-soft:light-dark(#e7f6ee,#173126);
+  --amber:light-dark(#a86a12,#f0b45a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{margin:0;line-height:1.1}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;padding:.6rem .75rem;border:1px solid var(--line);border-radius:10px;background:var(--panel);width:100%}
+:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+
+/* header band */
+header{background:light-dark(#1d3d6b,#142a4a);color:#fff}
+.bar{max-width:1240px;margin:0 auto;padding:.9rem 16px;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.brand{font-weight:800;font-size:1.35rem;display:flex;align-items:center;gap:.55rem}
+.flag{width:26px;height:18px;border-radius:3px;background:linear-gradient(90deg,#009246 33.3%,#fff 33.3% 66.6%,#ce2b37 66.6%)}
+nav{display:flex;gap:.25rem;flex:1;flex-wrap:wrap}
+nav button{border:0;background:transparent;color:#dbe6f5;padding:.55rem .95rem;border-radius:999px;cursor:pointer;min-height:44px;font-weight:600}
+nav button:hover{background:rgba(255,255,255,.1);color:#fff}
+nav button[aria-selected=true]{background:#fff;color:#1d3d6b}
+.lvl{display:flex;align-items:center;gap:.4rem;font-size:.9rem;color:#dbe6f5}
+.lvl select{width:auto;padding:.35rem .5rem;background:#fff;color:#141a22;border:0}
+.note{background:var(--soft);color:var(--muted);font-size:.9rem}
+.note div{max-width:1240px;margin:0 auto;padding:.5rem 16px}
+
+main{max-width:1240px;margin:0 auto;padding:1.25rem 16px 2rem}
+section{display:none}section.on{display:block}
+
+.btn{border:0;background:var(--sea);color:light-dark(#fff,#0d1a2c);padding:.6rem 1.05rem;border-radius:10px;font-weight:700;cursor:pointer;min-height:44px;white-space:nowrap}
+.btn:hover{filter:brightness(1.1)}.btn:disabled{opacity:.5;cursor:default}
+.btn.line{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:600}
+.btn.line:hover{background:var(--soft)}
+.btn.sm{min-height:34px;padding:.3rem .65rem;font-size:.88rem}
+.ib{border:0;background:transparent;cursor:pointer;border-radius:8px;padding:.3rem .45rem;color:var(--muted);font-size:.85rem;min-height:34px;font-weight:600}
+.ib:hover{background:var(--soft);color:var(--ink)}
+.ib svg{width:16px;height:16px;vertical-align:-3px}
+
+/* chat */
+.chat{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:18px;background:var(--panel);height:calc(100vh - 150px);min-height:520px;overflow:hidden}
+.chead{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;padding:1rem 1.25rem;border-bottom:1px solid var(--line)}
+.chead h2{font-size:1.5rem}.chead p{margin:.25rem 0 0}
+.tools{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+.tg{display:inline-flex;align-items:center;gap:.4rem;font-size:.92rem;color:var(--muted);cursor:pointer;min-height:44px}
+.tg input{width:18px;height:18px}
+.msgs{flex:1;overflow-y:auto;padding:1.25rem;display:flex;flex-direction:column;gap:1rem}
+.m{max-width:min(78%,640px);display:flex;flex-direction:column;gap:.35rem}
+.m.u{align-self:flex-end;align-items:flex-end}
+.b{padding:.7rem .95rem;border-radius:18px;font-size:1.05rem}
+.u .b{background:var(--soft);border-bottom-right-radius:5px}
+.t .b{background:var(--sea-soft);border-bottom-left-radius:5px}
+.b .de{color:var(--muted);font-size:.92rem;margin-top:.35rem;padding-top:.35rem;border-top:1px dashed var(--line)}
+.acts{display:flex;gap:.1rem;flex-wrap:wrap}
+.fix{background:var(--red-soft);border-radius:12px;padding:.6rem .8rem;font-size:.95rem}
+.fix.ok{background:var(--ok-soft);color:var(--ok);font-weight:600}
+.fix b{color:var(--ink)}
+.fix ul{margin:.35rem 0 0;padding-left:1.1rem}.fix li{margin:.2rem 0}
+.fix del{color:var(--red)}.fix ins{color:var(--ok);text-decoration:none;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:.2rem .7rem;font-size:.86rem;cursor:pointer;min-height:32px}
+.chip:hover{border-color:var(--sea)}.chip.added{background:var(--ok-soft);border-color:var(--ok)}
+.think{color:var(--muted);font-style:italic;padding:.7rem .95rem}
+.err{color:var(--red);background:var(--red-soft);padding:.6rem .8rem;border-radius:10px}
+.comp{display:flex;gap:1rem;align-items:center;padding:1rem 1.25rem;border-top:1px solid var(--line)}
+.cmain{flex:1;display:flex;flex-direction:column;gap:.35rem}
+.interim{min-height:1.4em;font-style:italic;color:var(--muted);font-size:.95rem}
+.tform{display:flex;gap:.5rem}
+.mic{width:72px;height:72px;border-radius:50%;border:0;cursor:pointer;flex:none;background:var(--red);color:#fff;display:grid;place-items:center;box-shadow:0 6px 18px rgba(210,59,47,.35);transition:transform .1s}
+.mic svg{width:30px;height:30px}
+.mic:active{transform:scale(.95)}
+.mic.listening{animation:pulse 1.3s infinite}
+.mic.speaking{background:#2c5aa0;box-shadow:none}
+.mic.busy{background:var(--muted);box-shadow:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(210,59,47,.5)}70%{box-shadow:0 0 0 18px rgba(210,59,47,0)}100%{box-shadow:0 0 0 0 rgba(210,59,47,0)}}
+.start{margin:auto;text-align:center;max-width:420px;display:flex;flex-direction:column;gap:.8rem;align-items:center}
+.start h3{font-size:1.6rem}
+
+/* roleplay */
+.pick h2{font-size:clamp(28px,4vw,40px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:.9rem;margin:1.1rem 0}
+.sc{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:1rem 1.1rem;cursor:pointer;display:flex;flex-direction:column;gap:.35rem}
+.sc:hover{border-color:var(--sea);background:var(--sea-soft)}
+.sc .lv{font-size:.8rem;font-weight:800;color:var(--red)}
+.sc h4{font-size:1.15rem}.sc p{margin:0;color:var(--muted);font-size:.93rem}
+details{border:1px solid var(--line);border-radius:16px;padding:.8rem 1.1rem;background:var(--panel)}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+.stack{display:flex;flex-direction:column;gap:.5rem;margin-top:.6rem}
+
+/* cards */
+.cl{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:1.5rem}
+@media(max-width:860px){.cl{grid-template-columns:minmax(0,1fr)}}
+.cm{display:flex;flex-direction:column;align-items:center;gap:1rem}
+.stats{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center}
+.stat{background:var(--soft);border-radius:999px;padding:.3rem .9rem;font-size:.92rem}
+.stat b{color:var(--sea);font-size:1.05rem}
+.fc{width:100%;max-width:560px;height:320px;perspective:1200px;cursor:pointer;border:0;background:none;padding:0}
+.fi{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.fc.flip .fi{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:22px;background:var(--panel);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;text-align:center;gap:.6rem}
+.face .w{font-size:clamp(28px,5vw,44px);font-weight:800;line-height:1.1}
+.face .h{font-size:.9rem;color:var(--muted)}
+.face .ex{font-style:italic;color:var(--muted)}
+.back{transform:rotateY(180deg);border-color:var(--sea);border-width:2px}
+@media(prefers-reduced-motion:reduce){.fi{transition:none}.mic.listening{animation:none}}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center}
+.rate{display:flex;flex-direction:column;align-items:center;min-width:96px;line-height:1.15}
+.rate small{font-weight:500;opacity:.8;font-size:.75rem}
+.rate{color:#fff}.r0{background:#c8352a}.r1{background:#a86a12}.r2{background:#17794a}.r3{background:#2c5aa0}
+aside{background:var(--soft);border-radius:18px;padding:.4rem 1.1rem 1.1rem;align-self:start}
+aside h3{font-size:1.05rem;margin:1.1rem 0 .45rem}
+.clist{list-style:none;margin:0;padding:0;max-height:340px;overflow-y:auto;font-size:.93rem}
+.clist li{display:flex;align-items:center;gap:.5rem;padding:.35rem 0;border-bottom:1px solid var(--line)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--red);flex:none}.dot.later{background:var(--line)}
+.store{font-size:.82rem;color:var(--muted);margin-top:.8rem}
+
+/* translator */
+.trh h2{font-size:clamp(28px,4vw,40px)}
+.tf{display:flex;gap:.6rem;margin:1rem 0;flex-wrap:wrap;align-items:stretch}
+.tf textarea{flex:1 1 320px;resize:vertical;font-size:1.1rem;min-height:64px}
+.tb{display:flex;gap:.4rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:1.1rem 1.25rem;margin-bottom:1rem}
+.card h3{font-size:1.1rem;margin-bottom:.6rem}
+.ln{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:.75rem;align-items:baseline;padding:.3rem 0}
+.ln .lb{color:var(--muted);font-size:.85rem}
+.ln .it{font-size:1.4rem;font-weight:700}
+.words{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
+.wt{border:1px solid var(--line);border-radius:12px;padding:.5rem .75rem;background:var(--panel);cursor:pointer;text-align:center;min-width:72px}
+.wt:hover,.wt.on{border-color:var(--sea);background:var(--sea-soft)}
+.wt .w{font-weight:800;font-size:1.15rem;display:block}.wt .mm{font-size:.82rem;color:var(--muted);display:block}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;padding:.55rem .5rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:.82rem}
+tr.on td{background:var(--sea-soft)}
+td.w{font-weight:800;white-space:nowrap}
+.pos{display:inline-block;font-size:.78rem;padding:.05rem .5rem;border-radius:999px;background:var(--soft);white-space:nowrap}
+.notes{margin:0;padding-left:1.2rem}
+.toast{position:fixed;bottom:1.25rem;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:.6rem 1.1rem;border-radius:999px;font-size:.92rem;z-index:50;max-width:calc(100% - 32px)}
+@media(max-width:700px){.bar{gap:.4rem .8rem;padding:.6rem 12px}nav{order:3;flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto}nav button{flex:none}.lvl{margin-left:auto}main{padding:.8rem 12px 1.5rem}}
+@media(max-width:640px){.m{max-width:92%}.ln{grid-template-columns:minmax(0,1fr);gap:.1rem}.chat{height:calc(100dvh - 140px);min-height:440px}.chead{padding:.7rem 1rem}.chead p{display:none}.chead h2{font-size:1.2rem}.tools{gap:.5rem}.msgs{padding:.9rem}.comp{padding:.7rem 1rem;gap:.7rem}.mic{width:58px;height:58px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand"><span class="flag"></span>Parliamo</div>
+    <nav role="tablist">
+      <button role="tab" data-v="tutor" aria-selected="true">Tutor</button>
+      <button role="tab" data-v="roleplay" aria-selected="false">Rollenspiele</button>
+      <button role="tab" data-v="cards" aria-selected="false">Karteikarten</button>
+      <button role="tab" data-v="translate" aria-selected="false">Übersetzer</button>
+    </nav>
+    <label class="lvl">Niveau
+      <select id="level"><option>A1</option><option selected>A2</option><option>B1</option><option>B2</option><option>C1</option></select>
+    </label>
+  </div>
+</header>
+<div class="note hidden" id="note"><div id="note-text"></div></div>
+
+<main>
+  <!-- Tutor -->
+  <section id="v-tutor" class="on">
+    <div class="chat" data-chat="tutor">
+      <div class="chead">
+        <div><h2>Gespräch mit Giulia</h2><p class="muted">Sprich Italienisch – Giulia antwortet laut und korrigiert dich sofort.</p></div>
+        <div class="tools">
+          <label class="tg"><input type="checkbox" class="o-hf" id="tutor-hf" checked> Freihändig</label>
+          <label class="tg"><input type="checkbox" class="o-de" id="tutor-de"> Deutsch zeigen</label>
+          <button class="btn line sm o-re">Neu starten</button>
+        </div>
+      </div>
+      <div class="msgs">
+        <div class="start">
+          <h3>Ciao! Pronto?</h3>
+          <p class="muted">Tippe auf das Mikrofon. Giulia begrüßt dich, dann antwortest du auf Italienisch. Fehler zeigt sie dir sofort mit Erklärung.</p>
+        </div>
+      </div>
+      <div class="comp">
+        <button class="mic" aria-label="Sprechen"></button>
+        <div class="cmain">
+          <div class="interim"></div>
+          <form class="tform"><input class="tin" id="tutor-in" placeholder="…oder hier tippen" autocomplete="off"><button class="btn" type="submit">Senden</button></form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Rollenspiele -->
+  <section id="v-roleplay">
+    <div id="pick" class="pick">
+      <h2>Wähle eine Szene</h2>
+      <p class="muted">Giulia spielt die Rolle, du sprichst. Fehler werden trotzdem korrigiert.</p>
+      <div class="grid" id="sgrid"></div>
+      <details>
+        <summary>Eigene Szene erstellen</summary>
+        <form id="sform" class="stack">
+          <input id="s-title" name="title" placeholder="Titel, z. B. Beim Friseur" required>
+          <input id="s-role" name="role" placeholder="Rolle von Giulia, z. B. Friseurin in Rom" required>
+          <input id="s-user" name="userRole" placeholder="Deine Rolle, z. B. Kunde" required>
+          <input id="s-goal" name="goal" placeholder="Dein Ziel, z. B. Haare schneiden lassen und Preis fragen" required>
+          <button class="btn" type="submit">Szene starten</button>
+        </form>
+      </details>
+    </div>
+    <div id="rpwrap" class="hidden">
+      <div class="chat" data-chat="roleplay">
+        <div class="chead">
+          <div><h2 class="rp-t"></h2><p class="muted rp-g"></p></div>
+          <div class="tools">
+            <label class="tg"><input type="checkbox" class="o-hf" id="rp-hf" checked> Freihändig</label>
+            <label class="tg"><input type="checkbox" class="o-de" id="rp-de"> Deutsch zeigen</label>
+            <button class="btn line sm o-re">Neu starten</button>
+            <button class="btn line sm" id="rp-back">Andere Szene</button>
+          </div>
+        </div>
+        <div class="msgs"></div>
+        <div class="comp">
+          <button class="mic" aria-label="Sprechen"></button>
+          <div class="cmain">
+            <div class="interim"></div>
+            <form class="tform"><input class="tin" id="rp-in" placeholder="…oder hier tippen" autocomplete="off"><button class="btn" type="submit">Senden</button></form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Karteikarten -->
+  <section id="v-cards">
+    <div class="cl">
+      <div class="cm">
+        <div class="stats" id="stats"></div>
+        <label class="tg"><input type="checkbox" id="rev"> Deutsch → Italienisch abfragen</label>
+        <button class="fc" id="fc" aria-label="Karte umdrehen"><div class="fi"><div class="face front"></div><div class="face back"></div></div></button>
+        <div class="row" id="reveal">
+          <button class="btn line" id="c-speak">Anhören</button>
+          <button class="btn" id="c-flip">Umdrehen (Leertaste)</button>
+        </div>
+        <div class="row hidden" id="rates">
+          <button class="btn rate r0" data-q="0">Nochmal<small>Taste 1</small></button>
+          <button class="btn rate r1" data-q="1">Schwer<small>Taste 2</small></button>
+          <button class="btn rate r2" data-q="2">Gut<small>Taste 3</small></button>
+          <button class="btn rate r3" data-q="3">Leicht<small>Taste 4</small></button>
+        </div>
+      </div>
+      <aside>
+        <h3>Karte hinzufügen</h3>
+        <form id="addf" class="stack">
+          <input id="a-it" name="it" placeholder="Italienisch, z. B. la stazione" required>
+          <input id="a-de" name="de" placeholder="Deutsch, z. B. der Bahnhof" required>
+          <input id="a-ex" name="example" placeholder="Beispielsatz (optional)">
+          <button class="btn" type="submit">Hinzufügen</button>
+        </form>
+        <h3>Karten zu einem Thema erzeugen</h3>
+        <form id="genf" class="stack">
+          <input id="g-topic" name="topic" placeholder="z. B. Küche, Reisen, Gefühle" required>
+          <button class="btn" type="submit">10 Karten erzeugen</button>
+        </form>
+        <h3>Alle Karten <span id="ccount" class="muted"></span></h3>
+        <ul class="clist" id="clist"></ul>
+        <p class="store" id="store"></p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Übersetzer -->
+  <section id="v-translate">
+    <div class="trh">
+      <h2>Jeder Satz, Wort für Wort</h2>
+      <p class="muted">Deutsch oder Italienisch eingeben oder einsprechen. Du bekommst Übersetzung, wörtliche Fassung und jedes Wort erklärt.</p>
+    </div>
+    <form id="trf" class="tf">
+      <textarea id="trin" rows="2" placeholder="z. B. Vorrei prenotare un tavolo per due persone stasera."></textarea>
+      <div class="tb">
+        <button type="button" class="btn line mic-it" id="tr-it">Sprechen IT</button>
+        <button type="button" class="btn line" id="tr-de">Sprechen DE</button>
+        <button class="btn" type="submit">Erklären</button>
+      </div>
+    </form>
+    <div id="trout"></div>
+  </section>
+</main>
+<div class="toast hidden" id="toast"></div>
+
+<script>
+{
+// ===================================================================
+// Helpers
+// ===================================================================
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const ICON = {
+  mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+  stop: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>',
+  spk: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
+  dots: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/></svg>',
+};
+function toast(t, ms = 2400) {
+  const el = $("#toast"); el.textContent = t; el.classList.remove("hidden");
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.add("hidden"), ms);
+}
+function note(t) { $("#note-text").textContent = t; $("#note").classList.toggle("hidden", !t); }
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+const level = () => $("#level").value;
+$("#level").value = store.get("parliamo.level", "A2");
+$("#level").addEventListener("change", () => store.set("parliamo.level", level()));
+
+// Capabilities (resolve later; page works without them)
+const cap = { sample: null, tts: null, dictation: null, db: null, user: null };
+const capReady = (async () => {
+  if (!window.claude?.use) return;
+  const [sample, tts, dictation] = await Promise.all(["sample", "tts", "dictation"].map((n) => claude.use(n).catch(() => null)));
+  Object.assign(cap, { sample, tts, dictation });
+  if (!sample) note("Claude ist in dieser Ansicht nicht verfügbar. Öffne die App auf claude.ai, um mit Giulia zu sprechen.");
+})();
+
+// Ask Claude for JSON. Errors become readable German messages.
+const ERR = {
+  not_granted: "Du hast der App den Zugriff auf Claude nicht erlaubt. Lade die Seite neu, um erneut gefragt zu werden.",
+  rate_limited: "Gerade zu viele Anfragen oder dein Nutzungslimit ist erreicht. Bitte kurz warten.",
+  session_expired: "Bitte melde dich bei Claude erneut an.",
+  refused: "Dazu kann Claude nicht antworten. Formuliere es bitte anders.",
+  invalid_json: "Die Antwort kam unvollständig an. Bitte noch einmal versuchen.",
+  sampling_disabled: "Claude ist für dein Konto hier nicht verfügbar.",
+};
+async function askJson(prompt) {
+  await capReady;
+  if (!cap.sample) throw new Error("Claude ist in dieser Ansicht nicht verfügbar. Öffne die App auf claude.ai.");
+  try {
+    return await cap.sample.json(prompt, { cache: false });
+  } catch (e) {
+    throw new Error(ERR[e?.code] || "Verbindung zu Claude unterbrochen. Bitte erneut versuchen.");
+  }
+}
+
+// ===================================================================
+// Speech output: Claude voice (tts) with browser voice as fallback
+// ===================================================================
+const Voice = {
+  rate() { return { A1: 0.8, A2: 0.88, B1: 0.96, B2: 1, C1: 1.05 }[level()] || 0.9; },
+  async speak(text) {
+    if (!text) return;
+    await capReady;
+    if (cap.tts) {
+      try { await cap.tts.speak(text, { language: "it", rate: this.rate() }); return; }
+      catch (e) { if (e?.code === "viewer_stopped" || e?.code === "busy") return; if (e?.code !== "not_granted") return; cap.tts = null; }
+    }
+    return new Promise((res) => {
+      if (!window.speechSynthesis) return res();
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "it-IT"; u.rate = this.rate();
+      const v = speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith("it"));
+      if (v.length) u.voice = v.find((x) => /natural|google|premium|enhanced/i.test(x.name)) || v[0];
+      u.onend = u.onerror = () => res();
+      speechSynthesis.speak(u);
+    });
+  },
+  stop() { try { cap.tts?.stop(); } catch {} try { speechSynthesis.cancel(); } catch {} },
+};
+
+// ===================================================================
+// Speech input: browser recognition (it-IT); platform dictation fallback
+// ===================================================================
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const Ear = {
+  rec: null, useDictation: !SR,
+  listen(lang, onPart) {
+    if (this.useDictation) return this.dictate(onPart);
+    return new Promise((resolve, reject) => {
+      this.abort();
+      const r = new SR(); r.lang = lang; r.interimResults = true; r.continuous = false;
+      let fin = "", failed = null;
+      r.onresult = (e) => {
+        let mid = "";
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          if (e.results[i].isFinal) fin += e.results[i][0].transcript; else mid += e.results[i][0].transcript;
+        }
+        onPart(fin + mid);
+      };
+      r.onerror = (e) => { if (e.error !== "no-speech" && e.error !== "aborted") failed = e.error; };
+      r.onend = () => {
+        this.rec = null;
+        if (failed === "not-allowed" || failed === "service-not-allowed") {
+          if (cap.dictation) { this.useDictation = true; return reject(new Error("Bitte tippe noch einmal auf das Mikrofon.")); }
+          return reject(new Error("Mikrofon nicht freigegeben. Erlaube es, wenn der Browser fragt (die Seite lädt dann einmal neu), oder tippe deine Antwort."));
+        }
+        if (failed === "audio-capture") return reject(new Error("Kein Mikrofon gefunden."));
+        if (failed) return reject(new Error("Spracherkennung fehlgeschlagen. Bitte erneut versuchen oder tippen."));
+        resolve(fin.trim());
+      };
+      this.rec = r; r.start();
+    });
+  },
+  dictate(onPart) {
+    const d = cap.dictation;
+    if (!d) return Promise.reject(new Error("Spracheingabe ist hier nicht verfügbar. Tippe deine Antwort."));
+    return new Promise((resolve, reject) => {
+      let fin = "";
+      const offP = d.onPartial?.(({ text }) => onPart((fin + " " + text).trim()));
+      const offF = d.onFinal?.(({ text }) => { fin = (fin + " " + text).trim(); onPart(fin); d.stop().catch(() => {}); });
+      const offS = d.onState?.(({ state }) => { if (state === "idle") { cleanup(); resolve(fin.trim()); } });
+      const cleanup = () => [offP, offF, offS].forEach((f) => typeof f === "function" && f());
+      this.rec = { stop: () => d.stop().catch(() => {}), abort: () => d.stop().catch(() => {}) };
+      d.start().catch((e) => { cleanup(); reject(new Error(e?.code === "not_granted" ? "Spracheingabe nicht erlaubt. Tippe deine Antwort." : "Spracheingabe konnte nicht starten.")); });
+    });
+  },
+  stop() { try { this.rec?.stop(); } catch {} },
+  abort() { try { this.rec?.abort(); } catch {} this.rec = null; },
+};
+
+// ===================================================================
+// Flashcards: starter deck built in, progress per person in db
+// ===================================================================
+const STARTER = [
+  ["ciao","hallo / tschüss","Ciao, come stai?"],["grazie mille","vielen Dank","Grazie mille per l'aiuto!"],
+  ["per favore","bitte (Bitte um etwas)","Un caffè, per favore."],["prego","bitte (gern geschehen)","Grazie! – Prego."],
+  ["scusi","Entschuldigung (formell)","Scusi, dov'è la stazione?"],["il conto","die Rechnung","Il conto, per favore."],
+  ["la stazione","der Bahnhof","La stazione è vicina."],["il biglietto","die Fahrkarte","Vorrei un biglietto per Roma."],
+  ["vorrei","ich hätte gern","Vorrei un gelato al limone."],["quanto costa?","wie viel kostet das?","Quanto costa questa borsa?"],
+  ["dove","wo","Dove abiti?"],["quando","wann","Quando parte il treno?"],["perché","warum / weil","Perché studi l'italiano?"],
+  ["oggi","heute","Oggi fa caldo."],["domani","morgen","Ci vediamo domani."],["ieri","gestern","Ieri sono andato al mare."],
+  ["la colazione","das Frühstück","Faccio colazione alle otto."],["il pranzo","das Mittagessen","Il pranzo è pronto."],
+  ["la cena","das Abendessen","Andiamo a cena fuori?"],["l'acqua (f.)","das Wasser","Un bicchiere d'acqua, per favore."],
+  ["essere","sein","Io sono tedesco."],["avere","haben","Ho due fratelli."],["andare","gehen / fahren","Vado al lavoro in bici."],
+  ["fare","machen / tun","Che cosa fai stasera?"],["volere","wollen","Voglio imparare l'italiano."],
+  ["potere","können / dürfen","Posso pagare con la carta?"],["capire","verstehen","Non capisco, può ripetere?"],
+  ["parlare","sprechen","Parli inglese?"],["la settimana","die Woche","La settimana prossima vado a Milano."],
+  ["d'accordo","einverstanden","Va bene, sono d'accordo."],
+];
+const DAY = 864e5;
+const fresh = (o) => ({ ease: 2.5, interval: 0, reps: 0, lapses: 0, due: 0, ...o });
+
+const Cards = {
+  saved: {},          // id -> stored doc (progress, custom cards, deletions)
+  col: null,          // db collection for this person, or null (local only)
+  list: [],
+  rebuild() {
+    const out = [];
+    STARTER.forEach(([it, de, example], i) => {
+      const id = "s" + i, s = this.saved[id];
+      if (s?.deleted) return;
+      out.push(fresh({ id, it, de, example, ...(s || {}) }));
+    });
+    for (const [id, s] of Object.entries(this.saved)) {
+      if (id.startsWith("s") && /^s\d+$/.test(id)) continue;
+      if (!s.deleted && s.it) out.push(fresh({ ...s, id }));
+    }
+    this.list = out;
+  },
+  async init() {
+    this.saved = store.get("parliamo.cards2", {});
+    this.rebuild();
+    $("#store").textContent = "Fortschritt wird in diesem Browser gespeichert.";
+    await capReady;
+    if (!window.claude?.use) return;
+    const [db, user] = await Promise.all([claude.use("db").catch(() => null), claude.use("user").catch(() => null)]);
+    if (!db || !user) return;
+    try {
+      const id = await user.id();
+      if (!id) return;
+      this.col = db.collection("data/users/" + id + "/cards");
+      const t = setTimeout(() => {}, 10000);
+      this.col.onSnapshot((snap) => {
+        clearTimeout(t);
+        if (snap.metadata?.fromCache && !snap.docs.length) return;
+        const next = {};
+        snap.docs.forEach((d) => { next[d.id] = { ...d.data() }; });
+        // keep local-only entries that never reached the db
+        for (const [k, v] of Object.entries(this.saved)) if (!(k in next) && v._local) { next[k] = v; this.col.doc(k).set(strip(v)).catch(() => {}); }
+        this.saved = next;
+        store.set("parliamo.cards2", this.saved);
+        this.rebuild();
+        CardsView.refresh();
+      }, () => {});
+      $("#store").textContent = "Dein Fortschritt wird in deinem Claude-Konto gespeichert, nur für dich sichtbar.";
+    } catch { this.col = null; }
+  },
+  put(id, data) {
+    this.saved[id] = { ...data, _local: !this.col };
+    store.set("parliamo.cards2", this.saved);
+    this.col?.doc(id).set(strip(data)).catch(() => toast("Speichern fehlgeschlagen – lokal gesichert."));
+    this.rebuild();
+  },
+  has(it) { const n = it.trim().toLowerCase(); return this.list.some((c) => c.it.trim().toLowerCase() === n); },
+  add({ it, de, example = "" }) {
+    if (!it || !de || this.has(it)) return false;
+    const id = "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    this.put(id, fresh({ it: String(it).trim(), de: String(de).trim(), example: String(example || "").trim(), due: Date.now() }));
+    return true;
+  },
+  remove(id) { const c = this.list.find((x) => x.id === id); if (c) this.put(id, { deleted: true, it: c.it }); },
+  due() { const now = Date.now(); return this.list.filter((c) => c.due <= now).sort((a, b) => a.due - b.due); },
+  rate(c, q) {
+    if (q === 0) { c.reps = 0; c.lapses++; c.interval = 0; c.ease = Math.max(1.3, c.ease - 0.2); c.due = Date.now() + 6e4; }
+    else {
+      if (q === 1) { c.interval = c.reps === 0 ? 0.5 : Math.max(1, c.interval * 1.2); c.ease = Math.max(1.3, c.ease - 0.15); }
+      else if (q === 2) c.interval = c.reps === 0 ? 1 : c.reps === 1 ? 3 : c.interval * c.ease;
+      else { c.interval = c.reps === 0 ? 3 : c.interval * c.ease * 1.3; c.ease += 0.15; }
+      c.reps++; c.due = Date.now() + c.interval * DAY;
+    }
+    const { id, ...rest } = c;
+    this.put(id, rest);
+  },
+};
+function strip(o) { const { _local, ...r } = o; return r; }
+function addCard(card) {
+  if (Cards.add(card)) { toast(`„${card.it}“ zu den Karteikarten hinzugefügt`); CardsView.refresh(); return true; }
+  toast(`„${card.it}“ ist schon in deinen Karten`); return false;
+}
+
+// ===================================================================
+// Tutor prompts
+// ===================================================================
+const LEVELS = {
+  A1: "A1 (Anfänger): sehr kurze, einfache Sätze, Präsens, Grundwortschatz.",
+  A2: "A2 (Grundkenntnisse): einfache Sätze, passato prossimo erlaubt, Alltagswortschatz.",
+  B1: "B1 (Mittelstufe): normale Sätze, alle gängigen Zeiten, etwas Umgangssprache.",
+  B2: "B2 (Fortgeschritten): natürliches Italienisch, Konjunktiv, Redewendungen.",
+  C1: "C1 (Sehr fortgeschritten): muttersprachliches Tempo und Wortschatz.",
+};
+function tutorPrompt(history, message, scenario) {
+  let p = `Du bist "Giulia", eine warmherzige, geduldige Italienisch-Tutorin für deutschsprachige Lernende. Das Gespräch läuft per Sprache: Die Sätze des Lernenden kommen aus einer Spracherkennung, deine Antwort "reply_it" wird laut vorgelesen.
+
+Niveau des Lernenden: ${LEVELS[level()]} Passe Wortschatz und Satzlänge daran an.
+
+Für die NEUE Nachricht des Lernenden:
+1. Prüfe den italienischen Text auf Fehler (Grammatik, Konjugation, Genus, Präpositionen, Wortwahl, Wortstellung). Ignoriere fehlende Satzzeichen, Großschreibung und Akzente – das kommt von der Spracherkennung. Spricht der Lernende Deutsch oder mischt deutsche Wörter ein, zeige in "corrected", wie man es auf Italienisch sagt. "corrections" listet jeden Fehler einzeln mit kurzer, freundlicher Erklärung auf Deutsch; leer, wenn fehlerfrei.
+2. "reply_it": antworte natürlich auf Italienisch wie in einem echten Gespräch, 1–3 Sätze, ende mit einer Frage oder einem Impuls. Baue bei Fehlern die richtige Form beiläufig ein, ohne zu belehren. Keine Emojis, kein Markdown, keine Aufzählungen.
+3. "reply_de": deutsche Übersetzung von reply_it.
+4. "new_words": 0–3 nützliche Vokabeln aus diesem Austausch (Nomen mit Artikel).
+Ist die neue Nachricht "[START]", begrüße den Lernenden und eröffne das Gespräch; dann has_errors=false, corrected="", corrections=[].`;
+  if (scenario) {
+    p += `
+
+ROLLENSPIEL – bleibe in "reply_it" konsequent in deiner Rolle:
+Szene: ${scenario.title}
+Deine Rolle: ${scenario.role}
+Rolle des Lernenden: ${scenario.userRole}
+Ziel des Lernenden: ${scenario.goal}
+Ist das Ziel erreicht, schließe die Szene freundlich ab und lobe kurz auf Italienisch. Korrekturen gibst du weiterhin als Tutorin.`;
+  }
+  const past = history.slice(-24).map((t) => (t.role === "user" ? "Lernender: " : "Giulia: ") + t.content).join("\n");
+  p += `
+
+Bisheriges Gespräch:
+${past || "(noch nichts)"}
+
+NEUE Nachricht des Lernenden: ${message}
+
+Antworte nur mit einem JSON-Objekt dieser Form:
+{"has_errors": true, "corrected": "korrigierter Satz", "corrections": [{"wrong": "…", "right": "…", "explanation_de": "…"}], "reply_it": "…", "reply_de": "…", "new_words": [{"it": "…", "de": "…"}]}`;
+  return p;
+}
+
+// ===================================================================
+// Chat controller (Tutor + Rollenspiele)
+// ===================================================================
+class Chat {
+  constructor(root, scenario = null) {
+    this.root = root; this.scenario = scenario;
+    this.history = []; this.busy = false; this.active = false; this.loop = false; this.started = false;
+    this.msgs = $(".msgs", root); this.mic = $(".mic", root); this.interim = $(".interim", root);
+    this.input = $(".tin", root); this.hf = $(".o-hf", root); this.de = $(".o-de", root);
+    this.state("");
+    this.mic.addEventListener("click", () => this.onMic());
+    $(".tform", root).addEventListener("submit", (e) => {
+      e.preventDefault();
+      const t = this.input.value.trim();
+      if (!t || this.busy) return;
+      this.input.value = ""; this.halt();
+      if (!this.started) { this.started = true; this.msgs.innerHTML = ""; }
+      this.send(t);
+    });
+    $(".o-re", root).addEventListener("click", () => { if (this.busy) return; this.halt(); this.history = []; this.begin(); });
+    this.de.addEventListener("change", () => $$(".b .de", root).forEach((el) => el.classList.toggle("hidden", !this.de.checked)));
+  }
+  state(s) {
+    this.mic.className = "mic " + s;
+    this.mic.innerHTML = s === "listening" ? ICON.stop : s === "speaking" ? ICON.spk : s === "busy" ? ICON.dots : ICON.mic;
+    this.mic.setAttribute("aria-label", { listening: "Zuhören beenden", speaking: "Giulia unterbrechen", busy: "Bitte warten" }[s] || "Italienisch sprechen");
+  }
+  show() { this.active = true; }
+  hide() { this.active = false; this.halt(); }
+  halt() { this.loop = false; Ear.abort(); Voice.stop(); this.interim.textContent = ""; if (!this.busy) this.state(""); }
+  begin() { this.started = true; this.msgs.innerHTML = ""; this.send("[START]", true); }
+  async onMic() {
+    if (this.busy) return;
+    if (!this.started) { this.loop = this.hf.checked; return this.begin(); }
+    if (this.mic.classList.contains("speaking")) return Voice.stop();
+    if (this.mic.classList.contains("listening")) { this.loop = false; return Ear.stop(); }
+    this.loop = this.hf.checked;
+    await this.listen();
+  }
+  async listen() {
+    if (!this.active) return;
+    this.state("listening");
+    this.interim.textContent = "Ich höre zu … sprich Italienisch.";
+    let t = "";
+    try { t = await Ear.listen("it-IT", (x) => (this.interim.textContent = x)); }
+    catch (e) { this.loop = false; this.state(""); this.interim.textContent = ""; toast(e.message, 4500); return; }
+    this.interim.textContent = "";
+    if (!t) { this.loop = false; this.state(""); return; }
+    await this.send(t);
+  }
+  add(cls, html) {
+    const w = document.createElement("div"); w.className = "m " + cls; w.innerHTML = html;
+    this.msgs.appendChild(w); this.msgs.scrollTop = this.msgs.scrollHeight; return w;
+  }
+  async send(text, hidden = false) {
+    if (this.busy) return;
+    this.busy = true; this.state("busy");
+    const um = hidden ? null : this.add("u", `<div class="b">${esc(text)}</div>`);
+    const th = this.add("t", `<div class="think">Giulia denkt nach …</div>`);
+    let d;
+    try {
+      d = await askJson(tutorPrompt(this.history, text, this.scenario));
+      if (!d || typeof d.reply_it !== "string" || !d.reply_it) throw new Error("Die Antwort kam unvollständig an. Bitte noch einmal versuchen.");
+    } catch (e) {
+      th.remove(); this.add("t", `<div class="err">${esc(e.message)}</div>`);
+      this.busy = false; this.loop = false; this.state("");
+      if (hidden) this.started = false;
+      return;
+    }
+    th.remove();
+    this.history.push({ role: "user", content: text }, { role: "assistant", content: d.reply_it });
+    if (um) um.appendChild(this.fixBox(d));
+    this.reply(d);
+    this.busy = false;
+    if (!this.active) return this.state("");
+    this.state("speaking");
+    await Voice.speak(d.reply_it);
+    if (!this.active) return;
+    this.state("");
+    if (this.loop && this.hf.checked && !this.busy) await this.listen();
+  }
+  fixBox(d) {
+    const box = document.createElement("div");
+    const list = Array.isArray(d.corrections) ? d.corrections : [];
+    if (!d.has_errors || !list.length) { box.className = "fix ok"; box.textContent = "Perfetto! Keine Fehler."; return box; }
+    box.className = "fix";
+    box.innerHTML = `<div>Besser: <b>${esc(d.corrected)}</b> <button class="ib">${ICON.spk} anhören</button></div>
+      <ul>${list.map((c) => `<li><del>${esc(c.wrong)}</del> → <ins>${esc(c.right)}</ins> – ${esc(c.explanation_de)}</li>`).join("")}</ul>`;
+    $(".ib", box).addEventListener("click", () => Voice.speak(d.corrected));
+    return box;
+  }
+  reply(d) {
+    const words = Array.isArray(d.new_words) ? d.new_words.filter((w) => w?.it && w?.de) : [];
+    const m = this.add("t", `<div class="b"><div>${esc(d.reply_it)}</div><div class="de ${this.de.checked ? "" : "hidden"}">${esc(d.reply_de)}</div></div>
+      <div class="acts"><button class="ib a-s">${ICON.spk} Nochmal</button><button class="ib a-d">Deutsch</button><button class="ib a-x">Wort für Wort</button></div>
+      ${words.length ? `<div class="chips">${words.map((w, i) => `<button class="chip ${Cards.has(w.it) ? "added" : ""}" data-i="${i}">+ ${esc(w.it)} – ${esc(w.de)}</button>`).join("")}</div>` : ""}`);
+    $(".a-s", m).addEventListener("click", () => Voice.speak(d.reply_it));
+    $(".a-d", m).addEventListener("click", () => $(".de", m).classList.toggle("hidden"));
+    $(".a-x", m).addEventListener("click", () => { this.halt(); Translator.explain(d.reply_it); });
+    $$(".chip", m).forEach((c) => c.addEventListener("click", () => { const w = words[+c.dataset.i]; addCard({ it: w.it, de: w.de, example: d.reply_it }); c.classList.add("added"); }));
+  }
+}
+
+// ===================================================================
+// Navigation
+// ===================================================================
+const tutor = new Chat($('[data-chat="tutor"]'));
+tutor.show();
+let rp = null, view = "tutor";
+function go(v) {
+  view = v;
+  $$("nav button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.v === v)));
+  $$("main > section").forEach((s) => s.classList.toggle("on", s.id === "v-" + v));
+  v === "tutor" ? tutor.show() : tutor.hide();
+  if (rp) v === "roleplay" ? rp.show() : rp.hide();
+  if (v === "cards") CardsView.refresh(true);
+  if (v !== "tutor" && v !== "roleplay") { Ear.abort(); Voice.stop(); }
+  if (location.hash.slice(1) !== v) history.replaceState(null, "", "#" + v);
+}
+$$("nav button").forEach((b) => b.addEventListener("click", () => go(b.dataset.v)));
+addEventListener("hashchange", () => { const h = location.hash.slice(1); if (["tutor","roleplay","cards","translate"].includes(h) && h !== view) go(h); });
+
+// ===================================================================
+// Rollenspiele
+// ===================================================================
+const SCENES = [
+  { title: "Im Café", level: "A1", role: "Barista in einer Bar in Rom, freundlich und schnell", userRole: "Gast", goal: "Einen Cappuccino und ein Cornetto bestellen und bezahlen" },
+  { title: "Im Restaurant", level: "A2", role: "Kellner in einer Trattoria in Florenz", userRole: "Gast", goal: "Einen Tisch bekommen, Vorspeise und Hauptgericht bestellen, nach der Rechnung fragen" },
+  { title: "Am Bahnhof", level: "A2", role: "Mitarbeiterin am Fahrkartenschalter in Mailand Centrale", userRole: "Reisender", goal: "Eine Fahrkarte nach Venedig kaufen, nach Abfahrtszeit und Gleis fragen" },
+  { title: "Im Hotel", level: "A2", role: "Rezeptionist in einem Hotel in Neapel", userRole: "Gast", goal: "Einchecken, nach Frühstück und WLAN fragen, ein Problem mit dem Zimmer melden" },
+  { title: "Nach dem Weg fragen", level: "A1", role: "Ältere Passantin in Bologna, sehr hilfsbereit", userRole: "Tourist", goal: "Den Weg zum Dom erfragen und verstehen" },
+  { title: "Auf dem Markt", level: "A2", role: "Gemüsehändler auf dem Markt in Palermo, gesprächig", userRole: "Kunde", goal: "Obst und Gemüse kaufen, nach Preisen fragen, etwas handeln" },
+  { title: "In der Apotheke", level: "B1", role: "Apothekerin in Turin", userRole: "Kunde mit Erkältung", goal: "Symptome beschreiben und ein passendes Mittel bekommen" },
+  { title: "Wohnung besichtigen", level: "B1", role: "Vermieter einer Wohnung in Rom", userRole: "Wohnungssuchender", goal: "Nach Miete, Nebenkosten, Lage und Einzugsdatum fragen" },
+  { title: "Vorstellungsgespräch", level: "B2", role: "Personalchefin einer Firma in Mailand", userRole: "Bewerber", goal: "Sich vorstellen, Erfahrungen und Stärken beschreiben, Fragen zur Stelle stellen" },
+  { title: "Neue Bekanntschaft", level: "A1", role: "Gleichaltrige Italienerin auf einer Party", userRole: "Partygast", goal: "Sich vorstellen, über Herkunft, Beruf und Hobbys sprechen" },
+  { title: "Telefonische Reservierung", level: "B1", role: "Mitarbeiter eines Agriturismo in der Toskana am Telefon", userRole: "Anrufer", goal: "Ein Zimmer für zwei Nächte reservieren und nach Abendessen fragen" },
+  { title: "Auto mieten", level: "B1", role: "Angestellte einer Autovermietung am Flughafen Catania", userRole: "Kunde", goal: "Ein Auto mieten, Versicherung und Tankregelung klären" },
+];
+$("#sgrid").innerHTML = SCENES.map((s, i) => `<button class="sc" data-i="${i}"><span class="lv">${s.level}</span><h4>${esc(s.title)}</h4><p>${esc(s.goal)}</p></button>`).join("");
+$$(".sc").forEach((b) => b.addEventListener("click", () => scene(SCENES[+b.dataset.i])));
+function scene(s) {
+  rp?.hide();
+  const old = $('[data-chat="roleplay"]'), root = old.cloneNode(true);
+  old.replaceWith(root);
+  $(".msgs", root).innerHTML = `<div class="start"><h3>${esc(s.title)}</h3><p class="muted">Tippe auf das Mikrofon – Giulia beginnt die Szene.</p></div>`;
+  $(".rp-t", root).textContent = s.title;
+  $(".rp-g", root).textContent = `Deine Rolle: ${s.userRole} · Ziel: ${s.goal}`;
+  $("#rp-back", root).addEventListener("click", () => { rp?.hide(); rp = null; $("#rpwrap").classList.add("hidden"); $("#pick").classList.remove("hidden"); });
+  $("#pick").classList.add("hidden"); $("#rpwrap").classList.remove("hidden");
+  rp = new Chat(root, s); rp.show();
+  rp.loop = rp.hf.checked; rp.begin();
+}
+$("#sform").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  scene({ title: f.get("title"), role: f.get("role"), userRole: f.get("userRole"), goal: f.get("goal") });
+  e.target.reset();
+});
+
+// ===================================================================
+// Karteikarten view
+// ===================================================================
+const CardsView = {
+  cur: null, flipped: false, all: false,
+  refresh(pick = false) {
+    const due = Cards.due().length, firm = Cards.list.filter((c) => c.reps >= 2).length, nw = Cards.list.filter((c) => !c.reps && !c.lapses).length;
+    $("#stats").innerHTML = `<span class="stat">Fällig <b>${due}</b></span><span class="stat">Neu <b>${nw}</b></span><span class="stat">Gefestigt <b>${firm}</b></span><span class="stat">Gesamt <b>${Cards.list.length}</b></span>`;
+    const now = Date.now();
+    $("#ccount").textContent = `(${Cards.list.length})`;
+    $("#clist").innerHTML = [...Cards.list].sort((a, b) => a.due - b.due).map((c) => `<li><span class="dot ${c.due <= now ? "" : "later"}" title="${c.due <= now ? "fällig" : "fällig am " + new Date(c.due).toLocaleDateString("de-DE")}"></span><span style="flex:1"><b>${esc(c.it)}</b> – ${esc(c.de)}</span><button class="ib" data-del="${esc(c.id)}" aria-label="Karte löschen">Löschen</button></li>`).join("");
+    $$("#clist [data-del]").forEach((b) => b.addEventListener("click", () => { Cards.remove(b.dataset.del); this.refresh(); }));
+    const still = this.cur && Cards.list.find((c) => c.id === this.cur.id);
+    if (pick || !still) this.next(); else this.cur = still;
+  },
+  next() {
+    const due = Cards.due();
+    this.flipped = false; $("#fc").classList.remove("flip");
+    $("#rates").classList.add("hidden"); $("#reveal").classList.remove("hidden");
+    this.cur = due.length ? (due.find((c) => c.id !== this.cur?.id) || due[0]) : (this.all && Cards.list.length ? Cards.list[Math.floor(Math.random() * Cards.list.length)] : null);
+    this.draw();
+  },
+  draw() {
+    const f = $("#fc .front"), b = $("#fc .back"), c = this.cur;
+    if (!c) {
+      f.innerHTML = `<div class="w">Bravo!</div><div class="h">Keine Karten fällig. Komm später wieder.</div><span class="btn line" id="pall" role="button">Trotzdem üben</span>`;
+      b.innerHTML = ""; $("#reveal").classList.add("hidden");
+      $("#pall").addEventListener("click", (e) => { e.stopPropagation(); this.all = true; this.next(); });
+      return;
+    }
+    const rev = $("#rev").checked, ex = c.example ? `<div class="ex">${esc(c.example)}</div>` : "";
+    f.innerHTML = rev ? `<div class="w">${esc(c.de)}</div><div class="h">Wie sagt man das auf Italienisch?</div>` : `<div class="w">${esc(c.it)}</div><div class="h">Was bedeutet das?</div>`;
+    b.innerHTML = rev ? `<div class="w">${esc(c.it)}</div>${ex}` : `<div class="w">${esc(c.de)}</div>${ex}`;
+  },
+  flip() {
+    if (!this.cur) return;
+    this.flipped = !this.flipped; $("#fc").classList.toggle("flip", this.flipped);
+    if (this.flipped) { $("#reveal").classList.add("hidden"); $("#rates").classList.remove("hidden"); if ($("#rev").checked) Voice.speak(this.cur.it); }
+  },
+  rate(q) { if (!this.cur || !this.flipped) return; Cards.rate(this.cur, q); this.refresh(true); },
+};
+$("#fc").addEventListener("click", () => CardsView.flip());
+$("#c-flip").addEventListener("click", () => CardsView.flip());
+$("#c-speak").addEventListener("click", () => CardsView.cur && Voice.speak(CardsView.cur.it));
+$("#rev").addEventListener("change", () => CardsView.draw());
+$$("#rates .rate").forEach((b) => b.addEventListener("click", () => CardsView.rate(+b.dataset.q)));
+addEventListener("keydown", (e) => {
+  if (view !== "cards" || ["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName)) return;
+  if (e.code === "Space") { e.preventDefault(); if (!CardsView.flipped) CardsView.flip(); }
+  else if (["1","2","3","4"].includes(e.key)) CardsView.rate(+e.key - 1);
+});
+$("#addf").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  if (addCard({ it: f.get("it"), de: f.get("de"), example: f.get("example") })) e.target.reset();
+});
+$("#genf").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const form = e.target, btn = $("button", form), topic = new FormData(form).get("topic");
+  btn.disabled = true; btn.textContent = "Erzeuge Karten …";
+  try {
+    const d = await askJson(`Erstelle 10 Vokabel-Karteikarten Italienisch–Deutsch zum Thema "${topic}" für deutschsprachige Lernende auf Niveau ${level()}. Wähle die nützlichsten, gebräuchlichsten Wörter und Ausdrücke; Nomen mit Artikel. Antworte nur mit einem JSON-Array dieser Form: [{"it": "la pentola", "de": "der Topf", "example": "La pentola è sul fuoco."}]`);
+    const arr = Array.isArray(d) ? d : Array.isArray(d?.cards) ? d.cards : [];
+    const n = arr.filter((c) => c && typeof c.it === "string" && typeof c.de === "string" && Cards.add(c)).length;
+    toast(`${n} ${n === 1 ? "neue Karte" : "neue Karten"} zum Thema „${topic}“`); form.reset(); CardsView.refresh(true);
+  } catch (err) { toast(err.message, 4500); }
+  finally { btn.disabled = false; btn.textContent = "10 Karten erzeugen"; }
+});
+
+// ===================================================================
+// Übersetzer
+// ===================================================================
+const Translator = {
+  async explain(text) { go("translate"); $("#trin").value = text; await this.run(text); },
+  async run(text) {
+    const out = $("#trout");
+    out.innerHTML = `<div class="card muted">Analysiere den Satz Wort für Wort …</div>`;
+    try {
+      const d = await askJson(`Du bist ein präziser Italienisch-Sprachlehrer für Deutschsprachige. Der Nutzer gibt einen Satz auf Deutsch oder Italienisch ein.
+- Erkenne die Sprache.
+- Ist der Satz deutsch, übersetze ihn in natürliches Italienisch; ist er italienisch, übernimm ihn (korrigiere nur offensichtliche Tippfehler).
+- Zerlege dann IMMER den italienischen Satz Wort für Wort, in Reihenfolge, ohne Satzzeichen; zusammengezogene Formen wie "nel" oder "dell'" einzeln. Erkläre jedes Wort kurz auf Deutsch: Grundform, Wortart, Bedeutung im Satz und Form (z. B. "1. Pers. Sg. Konditional von volere", Genus/Numerus, Zusammenziehung).
+- Gib eine wörtliche Wort-für-Wort-Übersetzung und eine natürliche deutsche Übersetzung an, dazu 1–4 kurze Grammatikhinweise.
+
+Satz: ${text}
+
+Antworte nur mit einem JSON-Objekt dieser Form:
+{"source_lang": "it", "italian": "…", "german": "…", "literal": "…", "words": [{"word": "Vorrei", "lemma": "volere", "pos": "Verb", "meaning": "ich hätte gern", "explanation": "1. Pers. Sg. Konditional von volere – höfliche Bitte"}], "grammar_notes": ["…"]}`);
+      if (!d || !Array.isArray(d.words)) throw new Error("Die Antwort kam unvollständig an. Bitte noch einmal versuchen.");
+      this.draw(d);
+    } catch (e) { out.innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+  },
+  draw(d) {
+    const out = $("#trout"), W = d.words.filter((w) => w && w.word);
+    const notes = Array.isArray(d.grammar_notes) ? d.grammar_notes : [];
+    out.innerHTML = `
+      <div class="card">
+        <div class="ln"><span class="lb">Italienisch</span><span class="it">${esc(d.italian)}</span><span class="acts"><button class="ib" id="t-s">${ICON.spk} Anhören</button><button class="btn line sm" id="t-c">+ Karte</button></span></div>
+        <div class="ln"><span class="lb">Deutsch</span><span>${esc(d.german)}</span><span></span></div>
+        <div class="ln"><span class="lb">Wörtlich</span><span class="muted">${esc(d.literal)}</span><span></span></div>
+      </div>
+      <div class="card">
+        <h3>Wort für Wort</h3>
+        <div class="words">${W.map((w, i) => `<button class="wt" data-i="${i}"><span class="w">${esc(w.word)}</span><span class="mm">${esc(w.meaning)}</span></button>`).join("")}</div>
+        <table class="stack"><thead><tr><th>Wort</th><th>Grundform</th><th>Wortart</th><th>Bedeutung</th><th>Erklärung</th><th></th></tr></thead>
+        <tbody>${W.map((w, i) => `<tr data-i="${i}"><td class="w">${esc(w.word)} <button class="ib" data-s="${i}" aria-label="Anhören">${ICON.spk}</button></td><td>${esc(w.lemma)}</td><td><span class="pos">${esc(w.pos)}</span></td><td>${esc(w.meaning)}</td><td>${esc(w.explanation)}</td><td><button class="btn line sm" data-a="${i}">+ Karte</button></td></tr>`).join("")}</tbody></table>
+      </div>
+      ${notes.length ? `<div class="card"><h3>Grammatik</h3><ul class="notes">${notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul></div>` : ""}`;
+    $("#t-s").addEventListener("click", () => Voice.speak(d.italian));
+    $("#t-c").addEventListener("click", () => addCard({ it: d.italian, de: d.german }));
+    const hi = (i) => { $$(".wt", out).forEach((t) => t.classList.toggle("on", +t.dataset.i === i)); $$("tr[data-i]", out).forEach((r) => r.classList.toggle("on", +r.dataset.i === i)); };
+    $$(".wt", out).forEach((t) => t.addEventListener("click", () => { const i = +t.dataset.i; hi(i); Voice.speak(W[i].word); $(`tr[data-i="${i}"]`, out)?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }));
+    $$("[data-s]", out).forEach((b) => b.addEventListener("click", () => { hi(+b.dataset.s); Voice.speak(W[+b.dataset.s].word); }));
+    $$("[data-a]", out).forEach((b) => b.addEventListener("click", () => { const w = W[+b.dataset.a]; addCard({ it: w.lemma && w.lemma !== w.word ? w.lemma : w.word, de: w.meaning, example: d.italian }); }));
+  },
+};
+$("#trf").addEventListener("submit", (e) => { e.preventDefault(); const t = $("#trin").value.trim(); if (t) Translator.run(t); });
+$("#trin").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#trf").requestSubmit(); } });
+async function dictate(lang, btn) {
+  const label = btn.textContent; btn.textContent = "Höre zu …";
+  try {
+    const t = await Ear.listen(lang, (x) => ($("#trin").value = x));
+    if (t) { $("#trin").value = t; Translator.run(t); }
+  } catch (e) { toast(e.message, 4500); }
+  finally { btn.textContent = label; }
+}
+$("#tr-it").addEventListener("click", (e) => dictate("it-IT", e.currentTarget));
+$("#tr-de").addEventListener("click", (e) => dictate("de-DE", e.currentTarget));
+
+// ===================================================================
+// Boot
+// ===================================================================
+Cards.init().then(() => CardsView.refresh());
+CardsView.refresh(true);
+const h = location.hash.slice(1);
+if (["roleplay","cards","translate"].includes(h)) go(h);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

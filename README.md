@@ -9,7 +9,11 @@ Eine Web-App zum Italienischlernen mit:
 
 Das Sprachniveau (A1–C1) oben rechts steuert, wie schwer und wie schnell der Tutor spricht.
 
-## Starten
+## Direkt öffnen (ohne Installation)
+
+Die Datei `artifact/index.html` ist eine eigenständige Version für claude.ai. Dort läuft Claude über das eigene Claude-Konto, also ohne API-Schlüssel und ohne Server. Spracherkennung, Sprachausgabe und das Speichern der Karteikarten stellt claude.ai bereit.
+
+## Selbst hosten (mit eigenem Server)
 
 Voraussetzung: Node.js 18 oder neuer und ein Zugang zur Claude API.
 
