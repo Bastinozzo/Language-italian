@@ -261,6 +261,7 @@ section{display:none}section.on{display:block}
 .start{margin:auto;text-align:center;max-width:420px;display:flex;flex-direction:column;gap:.7rem;align-items:center}
 #voice-sel{width:auto;max-width:220px;padding:.3rem .6rem;min-height:38px;border-radius:12px;font-size:.92rem;font-weight:600}
 .testres p{margin:.3rem 0;padding:.5rem .8rem;border-radius:12px;background:var(--soft);font-size:.95rem;text-align:left}.testres .good{background:var(--ok-soft);color:var(--ok-d)}.testres .bad{background:var(--red-soft);color:var(--red-d)}
+.hear{align-self:flex-start}
 #snd{width:40px;height:40px;flex:none}
 .start h3{font-size:1.7rem}
 .start .mascot{width:110px;height:122px}
@@ -647,12 +648,15 @@ async function askJson(prompt) {
 // ===================================================================
 // Speech output: Claude voice (tts) with browser voice as fallback
 // ===================================================================
+// Safari, and every browser on an iPhone or iPad: sound and microphone only start straight from a tap.
+const APPLE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Safari\//.test(navigator.userAgent) && !/Chrom|Edg|Android|Firefox/.test(navigator.userAgent));
+const PHONE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (APPLE && navigator.maxTouchPoints > 1);
 const VOICE_MSG = {
   no_gesture: "Giulia konnte noch nicht sprechen. Tippe auf „Nochmal“, um sie zu hören.",
   not_granted: "Vorlesen ist für diese App ausgeschaltet. Du kannst es im Menü „Berechtigungen“ des Artifacts wieder erlauben.",
   rate_limited: "Das Vorlesen ist gerade ausgelastet. Versuch es in ein paar Minuten noch einmal.",
   sound_off: "Der Ton ist aus. Tippe oben auf den Lautsprecher, dann hörst du Giulia.",
-  no_voice: "Hier ist keine Sprachausgabe verfügbar. Am besten klappt es in Chrome oder Edge am Computer.",
+  no_voice: "Der Ton ist nicht gestartet. Tippe auf „Giulia anhören“ und prüfe Lautstärke und Stummschalter.",
 };
 // Browsers do not say whether a voice is female, so the known Italian ones are listed by name.
 const FEMALE = /elsa|isabella|fabiola|fiamma|imelda|irma|palmira|pierina|alice|federica|emma|paola|carla|bianca|google italiano|flo\b|sandy|shelley|grandma|female|weiblich|femmin/i;
@@ -667,7 +671,7 @@ const Voice = {
   // "" = automatic (female), "c:<name>" = a Claude voice, "b:<uri>" = a voice of this browser
   pick: store.get("parliamo.voice", ""),
   own() { return this.pick.startsWith("b:") ? itVoices().find((v) => "b:" + v.voiceURI === this.pick) || null : this.pick ? null : bestFemale(); },
-  last: null, owned: false, on: true, wake: null, turn: 0,
+  last: null, active: false, cancelled: 0, ownFails: 0, owned: false, on: true, wake: null, turn: 0,
   rate() { return { A1: 0.8, A2: 0.88, B1: 0.96, B2: 1, C1: 1.05 }[level()] || 0.9; },
   // Resolves when the text was spoken or could not be; never rejects. A failure is always shown.
   async speak(text) {
@@ -677,10 +681,11 @@ const Voice = {
     for (let i = 0; i < 6 && !this.pick.startsWith("c:") && window.speechSynthesis && !speechSynthesis.getVoices().length; i++) await wait(150);
     if (turn !== this.turn) return "stopped";
     const own = this.own();
-    if (own) {
+    if (own && !(this.ownFails && this.owned && this.on)) {
       const b = await this.browser(text, own);
       if (turn !== this.turn) return "stopped";
-      if (b === "ok") return (this.last = "ok_browser");
+      if (b === "ok") { this.ownFails = 0; return (this.last = "ok_browser"); }
+      this.ownFails++;
     }
     await Promise.race([capOf.tts, wait(4000)]);
     if (turn !== this.turn) return "stopped";
@@ -722,27 +727,36 @@ const Voice = {
       } finally { clearTimeout(timer); off?.(); }
     }
   },
+  // Speaks in the same tick as the tap when nothing is playing: Safari ignores a speak() that follows a cancel() at once.
   browser(text, voice) {
     return new Promise((res) => {
       const S = window.speechSynthesis;
       if (!S) return res("none");
-      S.cancel();
       const u = (this.utter = new SpeechSynthesisUtterance(text)); // kept, or some browsers drop it mid-sentence
       u.lang = "it-IT"; u.rate = this.rate();
       const v = voice || bestFemale() || itVoices()[0];
       if (v) { u.voice = v; u.lang = v.lang.replace("_", "-"); }
-      let started = false;
-      const t1 = setTimeout(() => { if (!started) { S.cancel(); done("none"); } }, 5000);
-      const t2 = setTimeout(() => done("ok"), 10000 + text.length * 200);
-      const done = (r) => { clearTimeout(t1); clearTimeout(t2); res(r); };
-      u.onstart = () => { started = true; };
-      u.onend = () => done("ok");
-      u.onerror = () => done(started ? "ok" : "none");
-      S.resume(); S.speak(u);
+      let started = 0, t1, t2;
+      const done = (r) => { clearTimeout(t1); clearTimeout(t2); if (this.utter === u) this.active = false; res(r); };
+      u.onstart = () => { started = Date.now(); clearTimeout(t1); };
+      // An end without a start, or right after it, means that nothing was heard.
+      u.onend = () => done(started && Date.now() - started > 150 ? "ok" : "none");
+      u.onerror = () => done("none");
+      if (this.active) this.hush();
+      const go = () => {
+        if (this.utter !== u) return done("none");
+        this.active = true;
+        t1 = setTimeout(() => { this.hush(); done("none"); }, 3000);
+        t2 = setTimeout(() => done("ok"), 10000 + text.length * 200);
+        S.speak(u);
+      };
+      const since = Date.now() - this.cancelled;
+      if (since < 120) setTimeout(go, 120 - since); else go();
     });
   },
+  hush() { this.active = false; this.cancelled = Date.now(); try { speechSynthesis.cancel(); } catch {} },
   quiet(t) { try { t?.stop()?.catch?.(() => {}); } catch {} },
-  stop() { this.turn++; this.wake?.(); this.quiet(cap.tts); try { speechSynthesis.cancel(); } catch {} },
+  stop() { this.turn++; this.wake?.(); this.quiet(cap.tts); if (this.active) this.hush(); },
 };
 // Safari and phones: the platform draws its own sound button into this slot; sound is off until it is pressed.
 capOf.tts.then(async (t) => {
@@ -754,9 +768,9 @@ capOf.tts.then(async (t) => {
   if (Voice.owned) Voice.on = false; else slot.classList.add("hidden");
 });
 // Phones only let the browser's voice speak later if it was first used during a tap.
-addEventListener("pointerup", () => {
+addEventListener("click", () => {
   try { if (!window.speechSynthesis) return; const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch {}
-}, { once: true });
+}, { once: true, capture: true });
 
 // ===================================================================
 // Speech input: Claude's dictation first (no reload, also in the desktop
@@ -766,6 +780,7 @@ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const EAR_MSG = {
   not_granted: "Das Mikrofon ist für diese App gesperrt. Erlaube es im Menü „Berechtigungen“ des Artifacts und in den Mikrofon-Einstellungen von Browser oder Computer.",
   sr_denied: "Das Mikrofon ist nicht freigegeben. Im Browser: Erlaube es, wenn du gefragt wirst (die Seite lädt dann einmal neu). In der Claude-App auf dem Handy geht es nicht: Öffne die App dort im Browser, oder tippe ins Textfeld und nutze das Mikrofon der Tastatur.",
+  apple: "Safari gibt das Mikrofon für diese Seite nicht frei. Tippe noch einmal auf das Mikrofon: Dann öffnet sich das Textfeld, und du diktierst mit deinem Gerät.",
   dismissed: "Bitte erlaube das Mikrofon. Tippe noch einmal darauf und wähle „Zulassen“.",
   no_gesture: "Tippe auf das Mikrofon, um zu sprechen.",
   rate_limited: "Das Mikrofon wird gerade woanders benutzt. Versuch es gleich noch einmal.",
@@ -774,12 +789,16 @@ const EAR_MSG = {
   no_mic: "Es wurde kein Mikrofon gefunden.",
   none: "Das Mikrofon geht in dieser Ansicht nicht. Öffne die App in Chrome oder Edge – oder tippe ins Textfeld und nutze das Mikrofon deiner Handy-Tastatur.",
 };
+const typeHint = () => PHONE
+  ? "Tippe auf das Mikrofon deiner Tastatur und sprich, dann auf „Senden“. Stell die Tastatur vorher mit der Weltkugel auf Italienisch (hinzufügen unter Einstellungen, Allgemein, Tastatur)."
+  : APPLE ? "Drücke die Mikrofon-Taste deines Macs und sprich, dann „Senden“. Italienisch stellst du unter Systemeinstellungen, Tastatur, Diktierfunktion ein."
+  : "Schreib deine Antwort oder diktiere sie mit deinem Gerät, dann „Senden“.";
 const earError = (code) => Object.assign(new Error(EAR_MSG[code] || EAR_MSG.upstream_error), { code });
 const Ear = {
-  rec: null, noDictation: false, noBrowser: !SR,
+  rec: null, raw: "", typed: false, empty: 0, noDictation: false, noBrowser: !SR,
   mode() { return cap.dictation && !this.noDictation ? "dictation" : this.noBrowser ? "none" : "browser"; },
   // Dictation has to start from a tap, so it cannot switch itself on after Giulia has spoken.
-  handsFree() { return this.mode() === "browser"; },
+  handsFree() { return this.mode() === "browser" && !APPLE; },
   // Must run straight from the tap: nothing may be awaited before start().
   // Resolves with the text, "" for silence, null if it was cancelled.
   listen(lang, onPart) {
@@ -790,34 +809,40 @@ const Ear = {
   recognise(lang, onPart) {
     return new Promise((resolve, reject) => {
       const r = new SR(); r.lang = lang; r.interimResults = true; r.continuous = false;
-      let fin = "", mid = "", failed = null, cancelled = false;
-      const me = { stop: () => r.stop(), abort: () => { cancelled = true; r.abort(); finish(); } };
+      let fin = "", mid = "", failed = null, cancelled = false, over = false, quiet = 0;
+      // Safari often does not end by itself after a sentence, nor after stop().
+      const stop = () => { try { r.stop(); } catch {} setTimeout(finish, 1500); };
+      const me = { stop, abort: () => { cancelled = true; r.abort(); finish(); } };
       const dead = setTimeout(() => { failed = "service-not-allowed"; try { r.abort(); } catch {} finish(); }, 45000);
       const finish = () => {
-        clearTimeout(dead);
+        if (over) return;
+        over = true; clearTimeout(dead); clearTimeout(quiet);
         if (this.rec === me) this.rec = null;
         if (cancelled) return resolve(null);
         if (failed === "audio-capture") return reject(earError("no_mic"));
         if (failed) {
           if (cap.dictation && !this.noDictation) return reject(earError("switched"));
-          if (failed === "not-allowed") return reject(earError("sr_denied"));
-          this.noBrowser = failed !== "network" || this.noBrowser;
-          return reject(earError("none"));
+          // From now on a tap on the microphone leads to the text field and the device's own dictation.
+          this.typed = true;
+          return reject(earError(APPLE ? "apple" : failed === "not-allowed" ? "sr_denied" : "none"));
         }
-        resolve((fin || mid).trim());
+        const text = (fin || mid).trim();
+        // Safari sometimes claims to listen but never delivers a word.
+        if (text) this.empty = 0; else if (APPLE && ++this.empty >= 2) { this.typed = true; return reject(earError("apple")); }
+        resolve(text);
       };
-      r.onstart = () => clearTimeout(dead);
+      r.onstart = () => { clearTimeout(dead); this.raw = "gestartet"; quiet = setTimeout(stop, 12000); };
       r.onresult = (e) => {
-        clearTimeout(dead); mid = "";
+        clearTimeout(dead); clearTimeout(quiet); quiet = setTimeout(stop, 2500); mid = "";
         for (let i = e.resultIndex; i < e.results.length; i++) {
           if (e.results[i].isFinal) fin += e.results[i][0].transcript; else mid += e.results[i][0].transcript;
         }
         onPart(fin + mid);
       };
-      r.onerror = (e) => { if (e.error !== "no-speech" && e.error !== "aborted") failed = e.error; };
+      r.onerror = (e) => { this.raw = e.error; if (e.error !== "no-speech" && e.error !== "aborted") failed = e.error; };
       r.onend = finish;
       this.rec = me;
-      try { r.start(); } catch { failed = "service-not-allowed"; finish(); }
+      try { r.start(); } catch (e) { this.raw = e?.name || "start"; failed = "service-not-allowed"; finish(); }
     });
   },
   dictate(lang, onPart) {
@@ -1037,6 +1062,14 @@ class Chat {
     this.mic.innerHTML = s === "listening" ? ICON.stop : s === "speaking" ? ICON.spk : s === "busy" ? ICON.dots : ICON.mic;
     this.mic.setAttribute("aria-label", { listening: "Zuhören beenden", speaking: "Giulia unterbrechen", busy: "Bitte warten" }[s] || "Italienisch sprechen");
   }
+  // Sound that may not start by itself starts from this tap.
+  offerSound(text) {
+    const b = document.createElement("button");
+    b.className = "btn hear"; b.innerHTML = ICON.spk + " Giulia anhören";
+    b.addEventListener("click", async () => { const r = await Voice.speak(text); if (r === "ok" || r === "ok_browser") b.remove(); });
+    [...this.msgs.children].filter((m) => m.classList.contains("t")).at(-1)?.appendChild(b);
+    this.msgs.scrollTop = this.msgs.scrollHeight;
+  }
   handsFree() { this.hf.closest("label").classList.toggle("hidden", !Ear.handsFree()); }
   show() { this.active = true; this.handsFree(); capOf.dictation.then(() => this.handsFree()); }
   hide() { this.active = false; this.halt(); }
@@ -1052,6 +1085,7 @@ class Chat {
   }
   async listen() {
     if (!this.active) return;
+    if (Ear.typed && !cap.dictation) { this.loop = false; this.state(""); this.input.focus(); this.interim.textContent = typeHint(); return; }
     this.state("listening");
     this.interim.textContent = "Ich höre zu … sprich Italienisch.";
     let t = "";
@@ -1089,7 +1123,8 @@ class Chat {
     if (!this.active) return this.state("");
     this.state("speaking");
     this.interim.textContent = "Giulia spricht …";
-    await Voice.speak(d.reply_it);
+    const heard = await Voice.speak(d.reply_it);
+    if (!["ok", "ok_browser", "stopped"].includes(heard)) this.offerSound(d.reply_it);
     if (!this.active || this.busy || this.mic.classList.contains("listening")) return;
     this.state("");
     this.interim.textContent = "Du bist dran: Tippe auf das Mikrofon und antworte.";
@@ -1171,6 +1206,8 @@ $("#t-test").addEventListener("click", async (e) => {
     p.className = t ? "good" : "bad";
     p.textContent = t ? `Mikrofon: funktioniert (${how}). Verstanden: „${t}“` : `Mikrofon: nichts gehört (${how}). Prüfe, ob das richtige Mikrofon ausgewählt ist.`;
   } catch (err) { p.className = "bad"; p.textContent = `Mikrofon: ${err.message} (${how}, ${err.code})`; }
+  if (Ear.typed) { $("#tutor-in").focus(); line(typeHint()); }
+  line(`Technik: ${APPLE ? (PHONE ? "iPhone/iPad" : "Safari") : "anderer Browser"} · Stimmen ${itVoices().length} · Ton ${Voice.last || "–"} · Claude-Ton ${!cap.tts ? "nein" : Voice.owned ? (Voice.on ? "an" : "aus") : "ja"} · Mikro ${Ear.mode()}/${Ear.raw || "–"}`);
   btn.textContent = "Mikrofon noch einmal testen";
 });
 let rp = null, view = "course";
@@ -1642,21 +1679,32 @@ const Course = {
       $("#s-prev", b).addEventListener("click", () => { i--; draw(); });
       $("#s-next", b).addEventListener("click", () => { if (i < l.phrases.length - 1) { i++; draw(); } else { Progress.step(l.id, 3); this.go(4); } });
       const mic = $("#s-mic", b);
+      const judge = (t) => {
+        $("#s-heard", b).textContent = "Gehört: „" + t + "“";
+          const sc = similarity(t, ph[0]), el = $("#s-score", b);
+          el.className = "score " + (sc >= 80 ? "ok" : sc >= 50 ? "mid" : "no");
+          const bonus = sc >= 80 && !got.has(i);
+          if (bonus) { got.add(i); Progress.addXp(5); }
+          el.textContent = sc >= 80 ? `Perfetto! ${sc} % übereinstimmend.${bonus ? " +5 XP" : ""}` : sc >= 50 ? `Fast! ${sc} %. Hör noch einmal genau hin.` : `${sc} % – hör dir den Satz an und versuch es noch einmal, langsam.`;
+      };
+      const typed = () => {
+        if ($("#s-typed", b)) return $("#s-in", b).focus();
+        const f = document.createElement("form"); f.id = "s-typed"; f.className = "tform";
+        f.innerHTML = `<input id="s-in" placeholder="Hier diktieren oder tippen" autocomplete="off"><button class="btn" type="submit">Prüfen</button>`;
+        f.addEventListener("submit", (e) => { e.preventDefault(); const t = $("#s-in", b).value.trim(); if (t) judge(t); });
+        $("#s-heard", b).after(f); $("#s-in", b).focus();
+      };
       mic.addEventListener("click", async () => {
         if (mic.classList.contains("listening")) return Ear.stop();
         Voice.stop();
+        if (Ear.typed && !cap.dictation) { typed(); $("#s-heard", b).textContent = typeHint().replace("Senden", "Prüfen"); return; }
         mic.className = "mic listening"; mic.innerHTML = ICON.stop;
         $("#s-heard", b).textContent = "Ich höre zu …"; $("#s-score", b).textContent = "";
         try {
           const t = await Ear.listen("it-IT", (x) => ($("#s-heard", b).textContent = x));
           if (t === null) return;
           if (!t) { $("#s-heard", b).textContent = "Ich habe nichts gehört. Versuch es noch einmal."; return; }
-          $("#s-heard", b).textContent = "Gehört: „" + t + "“";
-          const sc = similarity(t, ph[0]), el = $("#s-score", b);
-          el.className = "score " + (sc >= 80 ? "ok" : sc >= 50 ? "mid" : "no");
-          const bonus = sc >= 80 && !got.has(i);
-          if (bonus) { got.add(i); Progress.addXp(5); }
-          el.textContent = sc >= 80 ? `Perfetto! ${sc} % übereinstimmend.${bonus ? " +5 XP" : ""}` : sc >= 50 ? `Fast! ${sc} %. Hör noch einmal genau hin.` : `${sc} % – hör dir den Satz an und versuch es noch einmal, langsam.`;
+          judge(t);
         } catch (e) { $("#s-heard", b).textContent = e.message; }
         finally { mic.className = "mic"; mic.innerHTML = ICON.mic; }
       });
