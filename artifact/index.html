@@ -1106,6 +1106,7 @@ class Chat {
 // ===================================================================
 const tutor = new Chat($('[data-chat="tutor"]'));
 $("#t-go").addEventListener("click", () => tutor.onMic());
+new MutationObserver(() => $("#t-res").scrollIntoView({ block: "nearest" })).observe($("#t-res"), { childList: true, subtree: true, characterData: true });
 $("#t-test").addEventListener("click", async (e) => {
   // Two taps: the first tests the sound, the second the microphone (which has to start from a tap).
   const btn = e.currentTarget, res = $("#t-res");
