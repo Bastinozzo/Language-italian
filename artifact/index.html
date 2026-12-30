@@ -327,7 +327,7 @@ tr.on td{background:var(--sea-soft)}
 td.w{font-weight:700;white-space:nowrap}
 .pos{display:inline-block;font-size:.78rem;padding:.1rem .55rem;border-radius:999px;background:var(--purple);color:#fff;white-space:nowrap;font-weight:600}
 .notes{margin:0;padding-left:1.2rem}
-.toast{position:fixed;bottom:1.25rem;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:.65rem 1.1rem;border-radius:16px;font-size:.95rem;font-weight:600;z-index:50;max-width:calc(100% - 32px)}
+.toast{position:fixed;width:max-content;bottom:1.25rem;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:.65rem 1.1rem;border-radius:16px;font-size:.95rem;font-weight:600;z-index:50;max-width:calc(100% - 32px)}
 @media(max-width:760px){.toast{bottom:6rem}}
 @media(max-width:640px){.m{max-width:92%}.ln{grid-template-columns:minmax(0,1fr);gap:.1rem}.chat{height:calc(100dvh - 200px);min-height:420px}.chead{padding:.7rem 1rem}.chead p{display:none}.chead h2{font-size:1.15rem}.tools{gap:.5rem}.msgs{padding:.9rem}.comp{padding:.7rem 1rem;gap:.7rem}.mic{width:60px;height:60px}.lchat .chat{height:calc(100dvh - 260px)}.band{margin:1rem -1rem -1rem;padding:1rem}.panel{padding:1rem}.band .btn{width:100%}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}.gt table{border:0}}
@@ -1090,7 +1090,7 @@ class Chat {
     this.interim.textContent = "Ich höre zu … sprich Italienisch.";
     let t = "";
     try { t = await Ear.listen("it-IT", (x) => (this.interim.textContent = x)); }
-    catch (e) { this.loop = false; this.state(""); this.interim.textContent = e.message; toast(e.message, 6000); this.handsFree(); return; }
+    catch (e) { this.loop = false; this.state(""); this.interim.textContent = e.message; this.handsFree(); return; }
     this.interim.textContent = "";
     if (t === null) { if (!this.busy) this.state(""); return; }
     if (!t) { this.loop = false; this.state(""); this.interim.textContent = "Ich habe nichts gehört. Tippe auf das Mikrofon und versuch es noch einmal."; return; }
