@@ -259,6 +259,7 @@ section{display:none}section.on{display:block}
 .mic.busy{background:light-dark(#c4cad3,#3a4757);box-shadow:none}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(217,80,58,.5)}70%{box-shadow:0 0 0 18px rgba(217,80,58,0)}100%{box-shadow:0 0 0 0 rgba(217,80,58,0)}}
 .start{margin:auto;text-align:center;max-width:420px;display:flex;flex-direction:column;gap:.7rem;align-items:center}
+#voice-sel{width:auto;max-width:220px;padding:.3rem .6rem;min-height:38px;border-radius:12px;font-size:.92rem;font-weight:600}
 .testres p{margin:.3rem 0;padding:.5rem .8rem;border-radius:12px;background:var(--soft);font-size:.95rem;text-align:left}.testres .good{background:var(--ok-soft);color:var(--ok-d)}.testres .bad{background:var(--red-soft);color:var(--red-d)}
 #snd{width:40px;height:40px;flex:none}
 .start h3{font-size:1.7rem}
@@ -388,6 +389,7 @@ td.w{font-weight:700;white-space:nowrap}
         <div class="tools">
           <label class="tg"><input type="checkbox" class="o-hf" id="tutor-hf" checked> Freihändig</label>
           <label class="tg"><input type="checkbox" class="o-de" id="tutor-de" checked> Deutsch zeigen</label>
+          <select id="voice-sel" aria-label="Giulias Stimme"></select>
           <button class="btn line sm o-re">Neu starten</button>
         </div>
       </div>
@@ -652,13 +654,34 @@ const VOICE_MSG = {
   sound_off: "Der Ton ist aus. Tippe oben auf den Lautsprecher, dann hörst du Giulia.",
   no_voice: "Hier ist keine Sprachausgabe verfügbar. Am besten klappt es in Chrome oder Edge am Computer.",
 };
+// Browsers do not say whether a voice is female, so the known Italian ones are listed by name.
+const FEMALE = /elsa|isabella|fabiola|fiamma|imelda|irma|palmira|pierina|alice|federica|emma|paola|carla|bianca|google italiano|flo\b|sandy|shelley|grandma|female|weiblich|femmin/i;
+const MALE = /diego|giuseppe|benigno|calimero|cataldo|gianni|lisandro|rinaldo|cosimo|luca|marcello|eddy|reed|rocko|grandpa|\bmale|männlich|maschi/i;
+const itVoices = () => { try { return speechSynthesis.getVoices().filter((v) => /^it\b/i.test(v.lang.replace("_", "-"))); } catch { return []; } };
+const sex = (v) => (FEMALE.test(v.name) ? "f" : MALE.test(v.name) ? "m" : "");
+const bestFemale = () => {
+  const f = itVoices().filter((v) => sex(v) === "f");
+  return f.find((v) => /natural|neural|premium|enhanced|erweitert/i.test(v.name)) || f.find((v) => /google|federica|emma|isabella|elsa|alice/i.test(v.name)) || f[0] || null;
+};
 const Voice = {
+  // "" = automatic (female), "c:<name>" = a Claude voice, "b:<uri>" = a voice of this browser
+  pick: store.get("parliamo.voice", ""),
+  own() { return this.pick.startsWith("b:") ? itVoices().find((v) => "b:" + v.voiceURI === this.pick) || null : this.pick ? null : bestFemale(); },
   last: null, owned: false, on: true, wake: null, turn: 0,
   rate() { return { A1: 0.8, A2: 0.88, B1: 0.96, B2: 1, C1: 1.05 }[level()] || 0.9; },
   // Resolves when the text was spoken or could not be; never rejects. A failure is always shown.
   async speak(text) {
     if (!text) return "empty";
     const turn = ++this.turn;
+    // Some browsers load their voices a moment after the page.
+    for (let i = 0; i < 6 && !this.pick.startsWith("c:") && window.speechSynthesis && !speechSynthesis.getVoices().length; i++) await wait(150);
+    if (turn !== this.turn) return "stopped";
+    const own = this.own();
+    if (own) {
+      const b = await this.browser(text, own);
+      if (turn !== this.turn) return "stopped";
+      if (b === "ok") return (this.last = "ok_browser");
+    }
     await Promise.race([capOf.tts, wait(4000)]);
     if (turn !== this.turn) return "stopped";
     let r = cap.tts ? await this.claude(text, turn) : "none";
@@ -687,7 +710,7 @@ const Voice = {
         await new Promise((ok, no) => {
           timer = setTimeout(() => no({ code: "timeout" }), 15000);
           off = cap.tts.onState?.(({ state }) => { if (state === "speaking") clearTimeout(timer); });
-          cap.tts.speak(text, { language: "it", rate: this.rate() }).then(ok, no);
+          cap.tts.speak(text, { language: "it", rate: this.rate(), voice: this.pick.startsWith("c:") ? this.pick.slice(2) : "airy" }).then(ok, no);
         });
         return "ok";
       } catch (e) {
@@ -699,15 +722,15 @@ const Voice = {
       } finally { clearTimeout(timer); off?.(); }
     }
   },
-  browser(text) {
+  browser(text, voice) {
     return new Promise((res) => {
       const S = window.speechSynthesis;
       if (!S) return res("none");
       S.cancel();
       const u = (this.utter = new SpeechSynthesisUtterance(text)); // kept, or some browsers drop it mid-sentence
       u.lang = "it-IT"; u.rate = this.rate();
-      const v = S.getVoices().filter((v) => v.lang.toLowerCase().startsWith("it"));
-      if (v.length) u.voice = v.find((x) => /natural|google|premium|enhanced/i.test(x.name)) || v[0];
+      const v = voice || bestFemale() || itVoices()[0];
+      if (v) { u.voice = v; u.lang = v.lang.replace("_", "-"); }
       let started = false;
       const t1 = setTimeout(() => { if (!started) { S.cancel(); done("none"); } }, 5000);
       const t2 = setTimeout(() => done("ok"), 10000 + text.length * 200);
@@ -732,7 +755,7 @@ capOf.tts.then(async (t) => {
 });
 // Phones only let the browser's voice speak later if it was first used during a tap.
 addEventListener("pointerup", () => {
-  try { if (cap.tts || !window.speechSynthesis) return; const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch {}
+  try { if (!window.speechSynthesis) return; const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch {}
 }, { once: true });
 
 // ===================================================================
@@ -1105,6 +1128,23 @@ class Chat {
 // Navigation
 // ===================================================================
 const tutor = new Chat($('[data-chat="tutor"]'));
+function drawVoices() {
+  const el = $("#voice-sel"), opt = (v, t) => { const o = document.createElement("option"); o.value = v; o.textContent = t; return o; };
+  const group = (label, os) => { const g = document.createElement("optgroup"); g.label = label; g.append(...os); return g; };
+  el.textContent = "";
+  el.append(opt("", bestFemale() ? "Stimme: weiblich" : "Stimme: automatisch"));
+  const own = itVoices();
+  if (own.length) el.append(group("Italienische Stimmen", own.map((v) => opt("b:" + v.voiceURI, v.name.replace(/^Microsoft | Online|\(Natural\)| - .*$/g, "").trim() + ({ f: " (weiblich)", m: " (männlich)" }[sex(v)] || "")))));
+  if (cap.tts) el.append(group("Claude-Stimmen", [["airy", "Airy"], ["glassy", "Glassy"], ["buttery", "Buttery"], ["rounded", "Rounded"]].map(([v, t]) => opt("c:" + v, t))));
+  el.value = [...el.options].some((o) => o.value === Voice.pick) ? Voice.pick : "";
+}
+drawVoices(); capOf.tts.then(drawVoices);
+try { speechSynthesis.addEventListener("voiceschanged", drawVoices); } catch {}
+$("#voice-sel").addEventListener("change", (e) => {
+  Voice.pick = e.target.value; store.set("parliamo.voice", Voice.pick);
+  if (tutor.busy || Ear.rec) return;
+  Voice.speak("Ciao, sono Giulia. Come stai?");
+});
 $("#t-go").addEventListener("click", () => tutor.onMic());
 new MutationObserver(() => $("#t-res").scrollIntoView({ block: "nearest" })).observe($("#t-res"), { childList: true, subtree: true, characterData: true });
 $("#t-test").addEventListener("click", async (e) => {
